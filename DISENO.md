@@ -9,6 +9,7 @@
 - **Vidrio:** tarjetas sin desenfoque, barra con 20 px y ventanas con 32. Si el celular va lento, la clase `liviano` lo saca.
 - **Luz:** `--luz` cambia con el estado del mes y `--luz2` con la categoría que más pesa.
 - **Íconos:** Lucide.
+- **Navegación:** barra flotante que se achica al bajar; deslizar cambia de sección; el + apretado abre el menú; el botón Atrás del celular cierra o vuelve.
 - **Textos:** voseo, datos concretos, botones de una línea.
 
 Al subir un cambio hay que aumentar la versión en `index.html`, `version.json` y `sw.js`.
