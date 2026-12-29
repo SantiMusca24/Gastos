@@ -1,7 +1,7 @@
 // Guarda la app en el celular para que abra sin internet.
 // Con conexión busca siempre la última versión; sin conexión usa la guardada.
-const CACHE = 'gastos-18';
-const ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'logo-180.png', 'logo-192.png', 'logo-512.png',
+const CACHE = 'gastos-19';
+const ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'logo-190.png', 'logo-192.png', 'logo-512.png',
   'onest.woff2', 'gsap.min.js', 'pdf.min.js', 'pdf.worker.min.js'];
 
 self.addEventListener('install', e => {

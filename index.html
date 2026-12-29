@@ -153,6 +153,7 @@ dialog{width:min(480px,100%);max-width:100%;max-height:96%;max-height:96svh;marg
   <div class="f2" id="b-det"><label><span id="ln">Detalle (opcional)</span><input id="nota" maxlength="60" autocomplete="off"></label><label id="b-fec"><span id="fl">Fecha</span><input id="fecha" type="date"></label></div>
   <div class="f2" id="b-cuo"><label>Cantidad de cuotas<input id="ncu" inputmode="none" autocomplete="off" maxlength="3" placeholder="6"></label><label>¿Por cuál vas?<input id="kcu" inputmode="none" autocomplete="off" maxlength="3" placeholder="Es nueva"></label></div>
   <p id="cu-r" class="soft" role="status" hidden style="margin-top:8px"></p>
+  <p id="cu-m" hidden style="margin-top:8px"><span id="cu-mt" role="status"></span> <button type="button" id="cu-t">Cambiar los días</button></p>
   <div class="tec" id="tec"></div>
   <p class="mal" id="err" role="alert" style="margin-top:8px;font-weight:600;text-align:center"></p>
   <div id="b-cat"><p id="hcat" class="soft" style="text-align:center"></p><input type="hidden" id="cat"><div id="gcat"></div></div>
@@ -186,7 +187,7 @@ nav{transition:width .3s,padding .3s}#nav button{transition:min-height .3s,color
 .tor button{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:48px;padding:4px 0;text-align:start;font-size:16px;font-weight:600;line-height:20px;border-radius:8px}.tor button i{width:12px;height:12px;border-radius:4px}.tor button b{font-weight:700}.tor small{display:block;font-size:13px;line-height:16px;color:var(--soft)}
 @media(max-width:350px){.tor>div{grid-template-columns:1fr;justify-items:center}.tor>div>div{width:100%}}
 @media(forced-colors:active){.tor svg,.tor i{forced-color-adjust:none}}
-#form.escribe .tec{display:none}#form input.act{outline:3px solid var(--pri);outline-offset:2px}.tec button:disabled{opacity:.35}
+#cu-t{padding:0;color:var(--pri);font-weight:650;display:block}#form.escribe .tec{display:none}#form input.act{outline:3px solid var(--pri);outline-offset:2px}.tec button:disabled{opacity:.35}
 .tecl nav{display:none}.tecl #fab{bottom:calc(12px + var(--tecl,0px))}
 /* Título que se compacta */
 #mini{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;translate:-50% -72px;opacity:0;z-index:2;display:flex;gap:12px;align-items:baseline;white-space:nowrap;padding:8px 20px;border-radius:24px;background:var(--alto);border:1px solid var(--borde);box-shadow:var(--s2);;transition:translate .35s cubic-bezier(.2,.9,.3,1),opacity .25s;pointer-events:none}.col #mini{translate:-50% 0;opacity:1;pointer-events:auto}#mini b{font-weight:750}#mini,#busca{background:var(--hoja)!important}.liviano #mini{-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -446,11 +447,15 @@ function segm(){$('seg').innerHTML=TIPOS.map(([k,v])=>`<button type="button" dat
 // Pesos o dólares, crédito o ya pagado
 const montoTxt=(t,u)=>u?t.replace(/\./g,',').replace(/[^\d,]/g,'').replace(/^(\d*)(,?)(\d{0,2}).*$/,'$1$2$3').slice(0,9):pts(num(t.replace(/\D/g,'').slice(0,9))),montoNum=()=>usd?+$('monto').value.replace(',','.')||0:num($('monto').value);
 const pideTar=(p,si)=>{$(p+'-tar').hidden=!si||!!cfg().tar};
-function pintaPago(){cabe();$('mon').innerHTML=`${usd?'Dólares':'Pesos'}${svg('cambio')}`;$('mon').setAttribute('aria-label',usd?'En dólares. Cambiar a pesos':'En pesos. Cambiar a dólares');$('monto').placeholder=usd?'US$ 0':'$0';$('b-pag').hidden=tipo!=='g';$('b-pag').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pago));const k=$('tec').querySelector('[data-d="000"],[data-d=","]');if(k){k.dataset.d=k.textContent=usd?',':'000'}pideTar('t',tipo==='g'&&pago==='cr'||tipo==='c'&&!edit);
+function pintaPago(){cabe();$('mon').innerHTML=`${usd?'Dólares':'Pesos'}${svg('cambio')}`;$('mon').setAttribute('aria-label',usd?'En dólares. Cambiar a pesos':'En pesos. Cambiar a dólares');$('monto').placeholder=usd?'US$ 0':'$0';$('b-pag').hidden=tipo!=='g';$('b-pag').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pago));const k=$('tec').querySelector('[data-d="000"],[data-d=","]');if(k){k.dataset.d=k.textContent=usd?',':'000'}pideTar('t',tipo==='g'&&pago==='cr'||tipo==='c'&&!edit);if(tarAb&&tipo==='c')$('t-tar').hidden=false;
  const f=$('fecha').value||ymd(),t=cfg().tar,c=t?nom(cobro(f)):'';$('p-cr').textContent=t?'se cobra en '+c:'se cobra después';$('p-pg').textContent='suma en '+nom(f.slice(0,7));$('fl').textContent=f===ymd()?'Fecha: hoy':'Fecha';
  if(rapido())$('hcat').textContent='Tocá la categoría y queda anotado'+(pago==='cr'?(t?' en '+c:''):' en '+nom(f.slice(0,7)))}
 $('fecha').onchange=()=>pintaPago()
-const leeTar=p=>{if($(p+'-tar').hidden)return 1;const c=num($(p+'-c').value),v=num($(p+'-v').value);if(!(c>0&&c<32&&v>0&&v<32))return 0;return{c,v,x:[]}};
+const leeTar=p=>{if($(p+'-tar').hidden)return 1;const c=num($(p+'-c').value),v=num($(p+'-v').value);if(!(c>0&&c<32&&v>0&&v<32))return 0;return{c,v,x:(cfg().tar?.x||[]).filter(z=>z.c<ymd())}};
+// Al cambiar los días de la tarjeta, las cuotas anotadas a mano que todavía no empezaron pasan al mes que corresponde
+const diaDe=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+function nuevaTar(t){traer();const o={cfg:{...cfg(),t:'cfg',tar:t}};for(const[id,x]of Object.entries(D()))if(x.t==='c'&&id[0]==='x'&&x.d>cur()&&diaDe(x.ts).slice(0,7)>=mv(x.d,-3))o[id]={...x,d:cobro(diaDe(x.ts),t)};varios(o)}
+let tarAb=false;
 const recuerda=p=>{try{localStorage.setItem('gastos-pago',p)}catch{}};
 $('mon').onclick=()=>{usd=!usd;$('monto').value=montoTxt($('monto').value.split(',')[0].replace(/\./g,''),usd);pintaPago()};$('b-pag').onclick=e=>{const p=e.target.closest('[data-p]')?.dataset.p;if(p){pago=p;if(p!=='cr')apunta('monto');if(!edit)recuerda(p);pintaPago()}};
 $('monto').oninput=()=>$('monto').value=montoTxt($('monto').value,usd);
@@ -466,11 +471,13 @@ function borrador(){if(edit||demo||!$('dlg').open)return;if(!$('monto').value&&!
 function retomar(b){tipo=b.t;usd=!!b.u;pago=b.p;$('monto').value=b.m;$('nota').value=b.n;$('fecha').value=b.f;$('ncu').value=b.q;$('kcu').value=b.k;$('cat').value=b.c;segm()}
 // El monto se achica para no quedar debajo del micrófono ni de la moneda
 // Cuotas: se lee en una frase lo que se está cargando
-const frase=()=>{const q=num($('ncu').value),k=num($('kcu').value),m=montoNum(),f=x=>usd?fmtU(x):fmt(x),p=$('cu-r');p.hidden=tipo!=='c'||!q||!m;if(p.hidden)return;p.textContent=k>q?`Son ${q} cuotas: ahí va un número del 1 al ${q}.`:`Pagás ${f(m)} por mes, ${q} ${q===1?'vez':'veces'}: ${f(m*q)} en total.${k?` Este mes va la ${k} de ${q}.`:''}`};
+const primera=()=>{const o=edit&&D()[edit],ab=!$('t-tar').hidden,t=ab?leeTar('t'):cfg().tar,p=$('cu-m');p.hidden=tipo!=='c'||!!$('kcu').value||!t||o&&o.d<=cur();if(p.hidden)return;const d=o&&!ab?o.d:cobro(o?diaDe(o.ts):ymd(),t);
+ $('cu-mt').textContent=`La primera se paga en ${nom(d)}, porque tu tarjeta cierra el ${t.c} y se paga el ${t.v}.`;$('cu-t').hidden=ab};
+const frase=()=>{const q=num($('ncu').value),k=num($('kcu').value),m=montoNum(),f=x=>usd?fmtU(x):fmt(x),p=$('cu-r');primera();p.hidden=tipo!=='c'||!q||!m;if(p.hidden)return;p.textContent=k>q?`Son ${q} cuotas: ahí va un número del 1 al ${q}.`:`Pagás ${f(m)} por mes, ${q} ${q===1?'vez':'veces'}: ${f(m*q)} en total.${k?` Este mes va la ${k} de ${q}.`:''}`};
 const cabe=()=>{frase();const n=$('monto').value.length;$('monto').dataset.l=n>9?'g':n>7?'m':''};
 for(const x of['click','input'])$('dlg').addEventListener(x,()=>{cabe();borrador()});
 $('dlg').addEventListener('close',()=>{const b=!edit&&!demo&&leerB();if(!b)return;olvidar();if(b.m)toast(`Cerraste sin anotar ${b.u?'US$ ':'$'}${b.m}`,()=>{abrir(null,b.t);retomar(b);borrador()})});
-function abrir(id,t='g',c=''){$('retomo').hidden=true;const br=!id&&!c&&!demo&&leerB();const x=id&&D()[id];usd=!!x?.u;try{pago=x?.t==='g'?(x.cr?'cr':'pg'):localStorage.getItem('gastos-pago')||'pg'}catch{}edit=x?id:null;tipo=x?x.t:t;fija=c;verMas=false;
+function abrir(id,t='g',c=''){$('retomo').hidden=true;tarAb=false;const br=!id&&!c&&!demo&&leerB();const x=id&&D()[id];usd=!!x?.u;try{pago=x?.t==='g'?(x.cr?'cr':'pg'):localStorage.getItem('gastos-pago')||'pg'}catch{}edit=x?id:null;tipo=x?x.t:t;fija=c;verMas=false;
  $('monto').value=x?.u?String(x.u).replace('.',','):pts(x?.m);$('cat').value=x?.c||c;$('nota').value=x?.n||'';$('ncu').value=x?.q||'';$('kcu').value=x?.t==='c'&&x.d<=cur()?ix(cur())-ix(x.d)+1:'';
  $('fecha').max=ymd();$('fecha').value=x?.f||(mes<cur()?mes+'-'+p2(diasDe(mes)):ymd());$('err').textContent='';$('borrar').hidden=!x;segm();$('dlg').showModal();verTec(true);apunta('monto');if(br&&br.t===t){retomar(br);$('retomo').hidden=false}moverSeg(1);subir($('dlg'));$('monto').focus()}
 $('tec').innerHTML=['1','2','3','4','5','6','7','8','9','000','0','⌫'].map(k=>`<button type="button" data-d="${k}" ${k==='⌫'?'aria-label="Borrar número"':''}>${k==='⌫'?svg('borrar'):k}</button>`).join('');
@@ -490,12 +497,12 @@ $('form').onsubmit=e=>{e.preventDefault();const mo=montoNum(),m=usd?0:mo,n=$('no
  if(tipo==='g'||tipo==='i'){v.f=$('fecha').value||ymd();if(v.f>ymd())return mal('La fecha no puede ser futura.')}
  if(tipo==='f'){if(!n)return mal('Ponele un nombre, por ejemplo Alquiler.');v.d=old?.d||mes;if(old?.h)v.h=old.h;
   if(old&&old.d<cur()&&(old.m!==m||old.u!==v.u)&&!old.h){put(id,{...old,h:mv(cur(),-1)});id='x'+Date.now().toString(36);v.d=cur()}}
- if(tipo==='c'){const q=num($('ncu').value),kt=$('kcu').value.trim(),k=parseInt(kt,10);if(!n)return mal('Ponele un nombre a la compra.');if(!q||q>120)return mal('Poné la cantidad de cuotas.');if(kt&&!(k>=1)||kt&&k>q&&!old)return mal(`En “¿Por cuál vas?” va el número de cuota que pagás este mes, del 1 al ${q}. Si es nueva, dejalo vacío.`);v.q=q;v.d=kt?mv(cur(),1-k):old?old.d:cobro(ymd(),ta===1?undefined:ta)}
+ if(tipo==='c'){const q=num($('ncu').value),kt=$('kcu').value.trim(),k=parseInt(kt,10);if(!n)return mal('Ponele un nombre a la compra.');if(!q||q>120)return mal('Poné la cantidad de cuotas.');if(kt&&!(k>=1)||kt&&k>q&&!old)return mal(`En “¿Por cuál vas?” va el número de cuota que pagás este mes, del 1 al ${q}. Si es nueva, dejalo vacío.`);v.q=q;v.d=kt?mv(cur(),1-k):old?(ta!==1&&old.d>cur()?cobro(diaDe(old.ts),ta):old.d):cobro(ymd(),ta===1?undefined:ta)}
  try{if(v.c)localStorage.setItem('gastos-cat',v.c)}catch{}
- if(ta!==1)setCfg({tar:ta});const nuevo=!edit,ant=edit,antes=foto(mesesDe([v])),mv1=v.f?mesDe(v):mes,fut=nuevo&&mes>cur()&&mv1!==mes;olvidar();cerro=Date.now();if(fut)mes=mv1;put(id,v);$('dlg').close();
+ if(ta!==1)nuevaTar(ta);const nuevo=!edit,ant=edit,antes=foto(mesesDe([v])),mv1=v.f?mesDe(v):mes,fut=nuevo&&mes>cur()&&mv1!==mes;olvidar();cerro=Date.now();if(fut)mes=mv1;put(id,v);$('dlg').close();
  contar([v],antes,nuevo?()=>put(id,null):()=>varios(id===ant?{[ant]:old}:{[ant]:old,[id]:null}),nuevo?(fut?`Anotado en ${nom(mv1)}: ${val(v)}`:''):id!==ant?`Cambiado desde este mes: ${val(v)}. Los meses anteriores quedan igual`:`Cambiado: ${val(v)}`)};
 $('borrar').onclick=()=>{const id=edit,o=D()[id];$('dlg').close();o.t==='f'&&o.d<cur()?put(id,{...o,h:mv(cur(),-1)}):put(id,null);toast(o.t==='f'?'Borrado desde este mes':'Borrado',()=>put(id,o))};
-$('r-cero').onclick=()=>{olvidar();const t=tipo;$('monto').value='';$('nota').value='';$('dlg').close();abrir(null,t)};$('cerrar').onclick=()=>$('dlg').close();$('seg').onclick=e=>{const k=e.target.dataset.k;if(k){tipo=k;verTec(true);segm();apunta('monto')}};
+$('r-cero').onclick=()=>{olvidar();const t=tipo;$('monto').value='';$('nota').value='';$('dlg').close();abrir(null,t)};$('cu-t').onclick=()=>{const t=cfg().tar;tarAb=true;$('t-c').value=t?.c||'';$('t-v').value=t?.v||'';$('t-tar').hidden=false;$('t-tar').scrollIntoView({block:'start'});$('t-c').focus({preventScroll:true})};$('cerrar').onclick=()=>$('dlg').close();$('seg').onclick=e=>{const k=e.target.dataset.k;if(k){tipo=k;verTec(true);segm();apunta('monto')}};
 function irA(t){if(t===tab&&!fc&&!volver)return scrollTo({top:0,behavior:quieto?'auto':'smooth'});dirX=Math.sign(ORD.indexOf(t)-ORD.indexOf(tab));tab=t;fc='';volver=null;$('busca').value='';render();scrollTo(0,0)}
 function volverA(){const v=volver;volver=null;fc='';$('busca').value='';dirX=-1;tab=v.tab;mes=v.mes;render();scrollTo(0,v.y)}
 $('vol').onclick=volverA;$('mini').onclick=()=>scrollTo({top:0,behavior:quieto?'auto':'smooth'});
@@ -547,7 +554,7 @@ $('v-limites').addEventListener('change',e=>{const c=cfg(),i=e.target.id,n=num(e
  if(i==='l-s'){if(n)setCfg({s:{...c.s,[mes]:n}})}else if(i==='l-l'){const l={...c.l};n&&n!==c.lh?l[mes]=n:delete l[mes];setCfg({l})}
  else if(i==='l-h'){// los meses ya pasados se quedan con el límite que tenían
   const l={...c.l};let m0=cur();for(const x of Object.values(D())){const m=x.t==='g'||x.t==='i'?mesDe(x):x.d;if(m&&m<m0)m0=m}for(const m of Object.keys(c.s))if(m<m0)m0=m;if(c.lh)for(let m=m0;m<cur();m=mv(m,1))l[m]??=c.lh;setCfg({lh:n,l})}
- else if(i==='l-c'||i==='l-v'){const a=num($('l-c').value),b=num($('l-v').value);if(a>0&&a<32&&b>0&&b<32)setCfg({tar:{x:[],...c.tar,c:a,v:b}});else if(a>31||b>31)toast('Los días van del 1 al 31.')}
+ else if(i==='l-c'||i==='l-v'){const a=num($('l-c').value),b=num($('l-v').value);if(a>0&&a<32&&b>0&&b<32)nuevaTar({c:a,v:b,x:(c.tar?.x||[]).filter(z=>z.c<ymd())});else if(a>31||b>31)toast('Los días van del 1 al 31.')}
  else if(i==='l-d'||i==='l-m'){const d=num($('l-d').value),m=num($('l-m').value);if(d>0&&d<31&&m)setCfg({p:{d,m}});else if(!d||!m){if(c.p)setCfg({p:null})}else toast('El día tiene que ser entre 1 y 30.')}
  else if(e.target.dataset.l){const lc={...c.lc};n?lc[e.target.dataset.l]=n:delete lc[e.target.dataset.l];setCfg({lc})}});
 function recat(de,a,cual){const c=cfg(),o={},un={cfg:D().cfg};for(const[id,x]of Object.entries(D()))if(id!=='cfg'&&x.c===de){un[id]=x;o[id]={...x,c:a}}const lc={...c.lc};if(lc[de]){if(cual)lc[a]=lc[de];delete lc[de]}
@@ -688,7 +695,7 @@ $('mic').onclick=()=>oye?oye.stop():escuchar();$('v-otra').onclick=escuchar;$('v
 $('v-txt').oninput=()=>{if(oye)vozFin();vozLeer();$('v-est').textContent=vl.length?'¿Está bien así?':''};
 $('v-l').onchange=e=>{const x=vl[e.target.dataset.i],k=e.target.dataset.k,v=e.target.value;if(!x)return;if(k==='v')x.v=x.u?+v.replace(/\./g,'').replace(',','.')||0:num(v);else if(k==='f')x.f=v&&v<=ymd()?v:ymd();else{if(k==='c'&&x.n&&v!==x.c)x.cam=1;x[k]=v}vozLista()};
 $('v-ok').onclick=()=>{if(vl.some(x=>!x.v)){$('v-e').textContent='Falta un monto.';return}const ta=leeTar('v');if(!ta){$('v-e').textContent='Completá los dos días de la tarjeta.';return}
- vozFin();if(ta!==1)setCfg({tar:ta});const o={},un={},vs=vl.map((x,i)=>{const v={m:x.u?0:x.v,n:x.n,c:x.c,ts:Date.now()+i};if(x.u)v.u=x.v;if(x.q){v.t='c';v.q=x.q;v.n=x.n||x.c;v.d=cobro(x.f)}else{v.t='g';v.f=x.f;if(x.p==='cr')v.cr=1}const id='x'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,6);o[id]=v;un[id]=null;return v});
+ vozFin();if(ta!==1)nuevaTar(ta);const o={},un={},vs=vl.map((x,i)=>{const v={m:x.u?0:x.v,n:x.n,c:x.c,ts:Date.now()+i};if(x.u)v.u=x.v;if(x.q){v.t='c';v.q=x.q;v.n=x.n||x.c;v.d=cobro(x.f)}else{v.t='g';v.f=x.f;if(x.p==='cr')v.cr=1}const id='x'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,6);o[id]=v;un[id]=null;return v});
  const cam=vl.filter(x=>x.cam);if(cam.length){const c=cfg();o.cfg={...c,t:'cfg',rec:[...(c.rec||[]).filter(z=>!cam.some(y=>y.n===z.k)),...cam.map(x=>({k:x.n,c:x.c}))]}}
  const l=vl.filter(x=>!x.q).at(-1);if(l){pago=l.p;recuerda(pago)}const antes=foto(mesesDe(vs));varios(o);$('dvoz').close();contar(vs,antes,()=>varios(un))};
 
@@ -720,7 +727,7 @@ $('c-f').onsubmit=async e=>{e.preventDefault();const s=$('c-s').value.trim().toU
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='inicio')pedirCot()});
 
 // Versión: tiene que coincidir con version.json. Si en el servidor hay otra, ofrece actualizar
-const VERSION='18';
+const VERSION='19';
 $('ver-n').textContent='Versión '+VERSION;
 async function hayNueva(){try{const j=await(await fetch('version.json',{cache:'no-store'})).json();$('nueva-v').hidden=!j.version||j.version===VERSION}catch{}}
 $('act').onclick=()=>location.reload();
