@@ -19,3 +19,4 @@ Al subir un cambio hay que aumentar la versión en `index.html`, `version.json` 
 - **Meses que vienen:** Inicio muestra el próximo y, si ya hay compras que caen más adelante, también esos.
 - **Lo que no se guardó:** si la app se cierra a mitad de carga, se retoma ese mismo día. Todo cambio y todo borrado se puede deshacer.
 - **Fijos:** cuando un dato no los cuenta, se dice.
+- **Reparto del mes:** la torta va en Inicio, debajo de la categoría principal y nunca arriba. Suma lo mismo que el total, con los fijos como una porción aparte, y cada porción tiene nombre, monto y porcentaje al lado.
