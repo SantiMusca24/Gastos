@@ -149,9 +149,10 @@ dialog{width:min(480px,100%);max-width:100%;max-height:96%;max-height:96svh;marg
   <div style="position:relative"><label style="margin-top:8px;text-align:center"><span id="lm" class="soft">Monto</span><input id="monto" inputmode="none" placeholder="$0" autocomplete="off"></label><button type="button" id="voz" class="chip" aria-label="Dictar el gasto"><i data-i="mic"></i></button><button type="button" id="mon" class="chip"></button></div>
   <p id="retomo" class="soft" hidden style="text-align:center">Esto quedó a medio anotar. <button type="button" id="r-cero">Empezar de nuevo</button></p>
   <div class="pago" id="b-pag" role="group" aria-label="Cómo lo pagaste"><button type="button" data-p="cr"><b>Crédito</b><small id="p-cr"></small></button><button type="button" data-p="pg"><b>Ya pagado</b><small id="p-pg"></small></button></div>
-  <div id="t-tar" class="tar" hidden><p>Poné los días de tu tarjeta para saber en qué mes la pagás.</p><div class="f2"><label>Cierra el día<input id="t-c" inputmode="numeric" placeholder="28" maxlength="2"></label><label>Se paga el día<input id="t-v" inputmode="numeric" placeholder="8" maxlength="2"></label></div></div>
+  <div id="t-tar" class="tar" hidden><p>Poné los días de tu tarjeta para saber en qué mes la pagás.</p><div class="f2"><label>Cierra el día<input id="t-c" inputmode="none" autocomplete="off" placeholder="28" maxlength="2"></label><label>Se paga el día<input id="t-v" inputmode="none" autocomplete="off" placeholder="8" maxlength="2"></label></div></div>
   <div class="f2" id="b-det"><label><span id="ln">Detalle (opcional)</span><input id="nota" maxlength="60" autocomplete="off"></label><label id="b-fec"><span id="fl">Fecha</span><input id="fecha" type="date"></label></div>
-  <div class="f2" id="b-cuo"><label>Cantidad de cuotas<input id="ncu" inputmode="numeric" placeholder="6"></label><label>Cuota de este mes<input id="kcu" inputmode="numeric" placeholder="Recién comprada"></label></div>
+  <div class="f2" id="b-cuo"><label>Cantidad de cuotas<input id="ncu" inputmode="none" autocomplete="off" maxlength="3" placeholder="6"></label><label>¿Por cuál vas?<input id="kcu" inputmode="none" autocomplete="off" maxlength="3" placeholder="Es nueva"></label></div>
+  <p id="cu-r" class="soft" role="status" hidden style="margin-top:8px"></p>
   <div class="tec" id="tec"></div>
   <p class="mal" id="err" role="alert" style="margin-top:8px;font-weight:600;text-align:center"></p>
   <div id="b-cat"><p id="hcat" class="soft" style="text-align:center"></p><input type="hidden" id="cat"><div id="gcat"></div></div>
@@ -185,6 +186,7 @@ nav{transition:width .3s,padding .3s}#nav button{transition:min-height .3s,color
 .tor button{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:48px;padding:4px 0;text-align:start;font-size:16px;font-weight:600;line-height:20px;border-radius:8px}.tor button i{width:12px;height:12px;border-radius:4px}.tor button b{font-weight:700}.tor small{display:block;font-size:13px;line-height:16px;color:var(--soft)}
 @media(max-width:350px){.tor>div{grid-template-columns:1fr;justify-items:center}.tor>div>div{width:100%}}
 @media(forced-colors:active){.tor svg,.tor i{forced-color-adjust:none}}
+#form.escribe .tec{display:none}#form input.act{outline:3px solid var(--pri);outline-offset:2px}.tec button:disabled{opacity:.35}
 .tecl nav{display:none}.tecl #fab{bottom:calc(12px + var(--tecl,0px))}
 /* Título que se compacta */
 #mini{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;translate:-50% -72px;opacity:0;z-index:2;display:flex;gap:12px;align-items:baseline;white-space:nowrap;padding:8px 20px;border-radius:24px;background:var(--alto);border:1px solid var(--borde);box-shadow:var(--s2);;transition:translate .35s cubic-bezier(.2,.9,.3,1),opacity .25s;pointer-events:none}.col #mini{translate:-50% 0;opacity:1;pointer-events:auto}#mini b{font-weight:750}#mini,#busca{background:var(--hoja)!important}.liviano #mini{-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -450,7 +452,7 @@ function pintaPago(){cabe();$('mon').innerHTML=`${usd?'Dólares':'Pesos'}${svg('
 $('fecha').onchange=()=>pintaPago()
 const leeTar=p=>{if($(p+'-tar').hidden)return 1;const c=num($(p+'-c').value),v=num($(p+'-v').value);if(!(c>0&&c<32&&v>0&&v<32))return 0;return{c,v,x:[]}};
 const recuerda=p=>{try{localStorage.setItem('gastos-pago',p)}catch{}};
-$('mon').onclick=()=>{usd=!usd;$('monto').value=montoTxt($('monto').value.split(',')[0].replace(/\./g,''),usd);pintaPago()};$('b-pag').onclick=e=>{const p=e.target.closest('[data-p]')?.dataset.p;if(p){pago=p;if(!edit)recuerda(p);pintaPago()}};
+$('mon').onclick=()=>{usd=!usd;$('monto').value=montoTxt($('monto').value.split(',')[0].replace(/\./g,''),usd);pintaPago()};$('b-pag').onclick=e=>{const p=e.target.closest('[data-p]')?.dataset.p;if(p){pago=p;if(p!=='cr')apunta('monto');if(!edit)recuerda(p);pintaPago()}};
 $('monto').oninput=()=>$('monto').value=montoTxt($('monto').value,usd);
 // Después de guardar: en qué mes cayó y si hay un aviso nuevo
 const foto=ms=>Object.fromEntries(ms.map(m=>[m,avisos(calc(m)).map(a=>a.id)]));
@@ -463,14 +465,21 @@ let cerro=0;const olvidar=()=>{try{localStorage.removeItem('gastos-borrador')}ca
 function borrador(){if(edit||demo||!$('dlg').open)return;if(!$('monto').value&&!$('nota').value.trim())return olvidar();try{localStorage.setItem('gastos-borrador',JSON.stringify({d:ymd(),t:tipo,u:usd,p:pago,m:$('monto').value,n:$('nota').value,f:$('fecha').value,q:$('ncu').value,k:$('kcu').value,c:$('cat').value}))}catch{}}
 function retomar(b){tipo=b.t;usd=!!b.u;pago=b.p;$('monto').value=b.m;$('nota').value=b.n;$('fecha').value=b.f;$('ncu').value=b.q;$('kcu').value=b.k;$('cat').value=b.c;segm()}
 // El monto se achica para no quedar debajo del micrófono ni de la moneda
-const cabe=()=>{const n=$('monto').value.length;$('monto').dataset.l=n>9?'g':n>7?'m':''};
+// Cuotas: se lee en una frase lo que se está cargando
+const frase=()=>{const q=num($('ncu').value),k=num($('kcu').value),m=montoNum(),f=x=>usd?fmtU(x):fmt(x),p=$('cu-r');p.hidden=tipo!=='c'||!q||!m;if(p.hidden)return;p.textContent=k>q?`Son ${q} cuotas: ahí va un número del 1 al ${q}.`:`Pagás ${f(m)} por mes, ${q} ${q===1?'vez':'veces'}: ${f(m*q)} en total.${k?` Este mes va la ${k} de ${q}.`:''}`};
+const cabe=()=>{frase();const n=$('monto').value.length;$('monto').dataset.l=n>9?'g':n>7?'m':''};
 for(const x of['click','input'])$('dlg').addEventListener(x,()=>{cabe();borrador()});
 $('dlg').addEventListener('close',()=>{const b=!edit&&!demo&&leerB();if(!b)return;olvidar();if(b.m)toast(`Cerraste sin anotar ${b.u?'US$ ':'$'}${b.m}`,()=>{abrir(null,b.t);retomar(b);borrador()})});
 function abrir(id,t='g',c=''){$('retomo').hidden=true;const br=!id&&!c&&!demo&&leerB();const x=id&&D()[id];usd=!!x?.u;try{pago=x?.t==='g'?(x.cr?'cr':'pg'):localStorage.getItem('gastos-pago')||'pg'}catch{}edit=x?id:null;tipo=x?x.t:t;fija=c;verMas=false;
  $('monto').value=x?.u?String(x.u).replace('.',','):pts(x?.m);$('cat').value=x?.c||c;$('nota').value=x?.n||'';$('ncu').value=x?.q||'';$('kcu').value=x?.t==='c'&&x.d<=cur()?ix(cur())-ix(x.d)+1:'';
- $('fecha').max=ymd();$('fecha').value=x?.f||(mes<cur()?mes+'-'+p2(diasDe(mes)):ymd());$('err').textContent='';$('borrar').hidden=!x;segm();$('dlg').showModal();if(br&&br.t===t){retomar(br);$('retomo').hidden=false}moverSeg(1);subir($('dlg'));$('monto').focus()}
+ $('fecha').max=ymd();$('fecha').value=x?.f||(mes<cur()?mes+'-'+p2(diasDe(mes)):ymd());$('err').textContent='';$('borrar').hidden=!x;segm();$('dlg').showModal();verTec(true);apunta('monto');if(br&&br.t===t){retomar(br);$('retomo').hidden=false}moverSeg(1);subir($('dlg'));$('monto').focus()}
 $('tec').innerHTML=['1','2','3','4','5','6','7','8','9','000','0','⌫'].map(k=>`<button type="button" data-d="${k}" ${k==='⌫'?'aria-label="Borrar número"':''}>${k==='⌫'?svg('borrar'):k}</button>`).join('');
-$('tec').onclick=e=>{const k=e.target.closest('[data-d]')?.dataset.d;if(!k)return;const v=usd?$('monto').value:$('monto').value.replace(/\D/g,'');$('monto').value=montoTxt(k==='⌫'?v.slice(0,-1):v+k,usd);$('err').textContent=''};
+// Un solo teclado a la vez: el de la app escribe en el recuadro de números que esté marcado; al escribir un nombre se esconde y queda el del celular
+let dest='monto',tcel=false;const NUMS=['monto','ncu','kcu','t-c','t-v'],apunta=id=>{dest=id;NUMS.forEach(x=>$(x).classList.toggle('act',x===id));const o=$('tec').querySelector('[data-d="000"],[data-d=","]');if(o)o.disabled=id!=='monto'},verTec=si=>{$('form').classList.toggle('escribe',!si);if(si)tcel=false};
+$('form').addEventListener('focusin',e=>{const i=e.target.id;if(NUMS.includes(i)){verTec(true);apunta(i)}else if(i==='nota'){NUMS.forEach(x=>$(x).classList.remove('act'));verTec(false)}});
+$('tec').addEventListener('pointerdown',e=>e.preventDefault());
+{const v=window.visualViewport,mira=()=>{if(!$('form').classList.contains('escribe'))return;const ab=altura-(v?v.height:innerHeight)>120;if(ab)tcel=true;else if(tcel){verTec(true);apunta('monto')}};(v||window).addEventListener('resize',mira)}
+$('tec').onclick=e=>{const k=e.target.closest('[data-d]')?.dataset.d;if(!k)return;if(dest!=='monto'){const c=$(dest),n=k==='⌫'?c.value.slice(0,-1):c.value+k;if(/^\d*$/.test(n)&&n.length<=c.maxLength)c.value=n.replace(/^0+/,'');$('err').textContent='';return}const v=usd?$('monto').value:$('monto').value.replace(/\D/g,'');$('monto').value=montoTxt(k==='⌫'?v.slice(0,-1):v+k,usd);$('err').textContent=''};
 $('gcat').onclick=e=>{if(e.target.closest('#g-mas')){verMas=true;pintar();$('gcat').children[7]?.focus();return}const b=e.target.closest('[data-g]');if(!b)return;$('cat').value=b.dataset.g;rapido()?$('form').requestSubmit():pintar()};
 $('form').onsubmit=e=>{e.preventDefault();const mo=montoNum(),m=usd?0:mo,n=$('nota').value.trim(),c=$('cat').value,old=edit&&D()[edit],mal=t=>$('err').textContent=t;
  if(!mo){if(rapido())$('cat').value='';return mal('Primero poné el monto.')}if(tipo!=='i'&&!c)return mal('Elegí una categoría.');
@@ -481,12 +490,12 @@ $('form').onsubmit=e=>{e.preventDefault();const mo=montoNum(),m=usd?0:mo,n=$('no
  if(tipo==='g'||tipo==='i'){v.f=$('fecha').value||ymd();if(v.f>ymd())return mal('La fecha no puede ser futura.')}
  if(tipo==='f'){if(!n)return mal('Ponele un nombre, por ejemplo Alquiler.');v.d=old?.d||mes;if(old?.h)v.h=old.h;
   if(old&&old.d<cur()&&(old.m!==m||old.u!==v.u)&&!old.h){put(id,{...old,h:mv(cur(),-1)});id='x'+Date.now().toString(36);v.d=cur()}}
- if(tipo==='c'){const q=num($('ncu').value),kt=$('kcu').value.trim(),k=parseInt(kt,10);if(!n)return mal('Ponele un nombre a la compra.');if(!q||q>120)return mal('Poné la cantidad de cuotas.');if(kt&&!(k>=1))return mal('Poné qué número de cuota pagás este mes.');if(kt&&k>q&&!old)return mal('La cuota de este mes no puede ser mayor que el total.');v.q=q;v.d=kt?mv(cur(),1-k):old?old.d:cobro(ymd(),ta===1?undefined:ta)}
+ if(tipo==='c'){const q=num($('ncu').value),kt=$('kcu').value.trim(),k=parseInt(kt,10);if(!n)return mal('Ponele un nombre a la compra.');if(!q||q>120)return mal('Poné la cantidad de cuotas.');if(kt&&!(k>=1)||kt&&k>q&&!old)return mal(`En “¿Por cuál vas?” va el número de cuota que pagás este mes, del 1 al ${q}. Si es nueva, dejalo vacío.`);v.q=q;v.d=kt?mv(cur(),1-k):old?old.d:cobro(ymd(),ta===1?undefined:ta)}
  try{if(v.c)localStorage.setItem('gastos-cat',v.c)}catch{}
  if(ta!==1)setCfg({tar:ta});const nuevo=!edit,ant=edit,antes=foto(mesesDe([v])),mv1=v.f?mesDe(v):mes,fut=nuevo&&mes>cur()&&mv1!==mes;olvidar();cerro=Date.now();if(fut)mes=mv1;put(id,v);$('dlg').close();
  contar([v],antes,nuevo?()=>put(id,null):()=>varios(id===ant?{[ant]:old}:{[ant]:old,[id]:null}),nuevo?(fut?`Anotado en ${nom(mv1)}: ${val(v)}`:''):id!==ant?`Cambiado desde este mes: ${val(v)}. Los meses anteriores quedan igual`:`Cambiado: ${val(v)}`)};
 $('borrar').onclick=()=>{const id=edit,o=D()[id];$('dlg').close();o.t==='f'&&o.d<cur()?put(id,{...o,h:mv(cur(),-1)}):put(id,null);toast(o.t==='f'?'Borrado desde este mes':'Borrado',()=>put(id,o))};
-$('r-cero').onclick=()=>{olvidar();const t=tipo;$('monto').value='';$('nota').value='';$('dlg').close();abrir(null,t)};$('cerrar').onclick=()=>$('dlg').close();$('seg').onclick=e=>{const k=e.target.dataset.k;if(k){tipo=k;segm()}};
+$('r-cero').onclick=()=>{olvidar();const t=tipo;$('monto').value='';$('nota').value='';$('dlg').close();abrir(null,t)};$('cerrar').onclick=()=>$('dlg').close();$('seg').onclick=e=>{const k=e.target.dataset.k;if(k){tipo=k;verTec(true);segm();apunta('monto')}};
 function irA(t){if(t===tab&&!fc&&!volver)return scrollTo({top:0,behavior:quieto?'auto':'smooth'});dirX=Math.sign(ORD.indexOf(t)-ORD.indexOf(tab));tab=t;fc='';volver=null;$('busca').value='';render();scrollTo(0,0)}
 function volverA(){const v=volver;volver=null;fc='';$('busca').value='';dirX=-1;tab=v.tab;mes=v.mes;render();scrollTo(0,v.y)}
 $('vol').onclick=volverA;$('mini').onclick=()=>scrollTo({top:0,behavior:quieto?'auto':'smooth'});
@@ -711,7 +720,7 @@ $('c-f').onsubmit=async e=>{e.preventDefault();const s=$('c-s').value.trim().toU
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='inicio')pedirCot()});
 
 // Versión: tiene que coincidir con version.json. Si en el servidor hay otra, ofrece actualizar
-const VERSION='17';
+const VERSION='18';
 $('ver-n').textContent='Versión '+VERSION;
 async function hayNueva(){try{const j=await(await fetch('version.json',{cache:'no-store'})).json();$('nueva-v').hidden=!j.version||j.version===VERSION}catch{}}
 $('act').onclick=()=>location.reload();
