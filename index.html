@@ -38,9 +38,9 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <style>
 header{background:var(--sea);padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px}
 .mes{display:flex;align-items:center;justify-content:space-between}.mes h1{font-size:20px;font-weight:800}.mes h1::first-letter{text-transform:uppercase}.mes button{font-size:28px;width:48px;padding:0}.mes button:disabled{opacity:.25}
-#demo{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);border-radius:12px;padding-left:14px;font-size:15px}#demo button{text-decoration:underline;font-weight:600}
+#nueva-v,#demo{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);border-radius:12px;padding-left:14px;font-size:15px}#nueva-v button,#demo button{text-decoration:underline;font-weight:600}
 </style>
-<header><div id="demo" hidden><span>Datos de ejemplo</span><button id="salir">Usar los míos</button></div>
+<header><div id="nueva-v" hidden><span>Hay una versión nueva</span><button id="act">Actualizar</button></div><div id="demo" hidden><span>Datos de ejemplo</span><button id="salir">Usar los míos</button></div>
 <div class="mes" id="navmes"><button id="ant" aria-label="Mes anterior">‹</button><h1 id="mes"></h1><button id="sig" aria-label="Mes siguiente">›</button></div></header>
 
 <style>
@@ -96,6 +96,7 @@ header{background:var(--sea);padding:calc(8px + env(safe-area-inset-top,0px)) 16
   <div class="caja"><h2>Límite por categoría</h2><p class="soft">Te avisa al llegar al 80% y cuando te pasás.</p><div id="llc"></div>
   <form id="nueva" class="fila"><input id="ncat" placeholder="Nueva categoría" aria-label="Nueva categoría" maxlength="24"><button class="alt">Agregar</button></form></div>
   <div class="caja"><h2>Copia de seguridad</h2><p class="soft">Tus datos están solo en este celular. Guardá una copia cada tanto, y usala si cambiás de teléfono.</p><p class="soft" id="guarda"></p><div class="btns"><button class="main" id="bk">Guardar copia</button><button class="alt" id="rst">Restaurar</button></div><input type="file" id="fbk" accept="application/json,.json" hidden></div>
+  <p class="soft" id="ver-n" style="text-align:center;margin-top:16px"></p>
 </section>
 <section id="v-resumen" hidden><h2 id="rt" style="font-size:28px"></h2><p id="rd"></p><div class="caja" style="padding-top:2px"><div class="tres" id="r3"></div></div><div class="caja"><h2>Por categoría</h2><div id="rc"></div></div><div class="caja"><h2>Tus gastos más grandes</h2><div id="rg"></div></div><button class="alt imp" style="width:100%;margin-top:16px">Cargar resumen de la tarjeta</button></section>
 </main></div>
@@ -317,6 +318,13 @@ $('i-si').onclick=()=>{const a=rs.R.filter(x=>x.on),u=num($('usd').value);if(a.s
  const o={},un={},c=cfg(),cam=rs.R.filter(x=>x.c!==x.g).map(x=>({k:x.n,c:x.c}));a.forEach((x,i)=>{const v={m:pesos(x),n:x.n,c:x.c,ts:Date.now()+i};if(x.us)v.u=x.v;o[x.id]=x.q?{...v,t:'c',q:x.q,d:mv(rs.me,1-x.k)}:{...v,t:'g',f:x.f};un[x.id]=items[x.id]||null});
  if(cam.length)o.cfg={...c,t:'cfg',rec:[...(c.rec||[]).filter(z=>!cam.some(y=>y.k===z.k)),...cam]};
  try{if(u)localStorage.setItem('gastos-usd',u)}catch{}mes=rs.me>cur()?cur():rs.me;tab='resumen';varios(o);$('dimp').close();scrollTo(0,0);toast(`Se cargaron ${a.length} movimientos`,()=>varios(un))};
+
+// Versión: tiene que coincidir con version.json. Si en el servidor hay otra, ofrece actualizar
+const VERSION='2';
+$('ver-n').textContent='Versión '+VERSION;
+async function hayNueva(){try{const j=await(await fetch('version.json',{cache:'no-store'})).json();$('nueva-v').hidden=!j.version||j.version===VERSION}catch{}}
+$('act').onclick=()=>location.reload();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)hayNueva()});hayNueva();
 
 // Copia de seguridad
 $('bk').onclick=async()=>{if(demo)return toast('Estás en el ejemplo.');const n='gastos-'+ymd()+'.json',f=new File([JSON.stringify({app:'gastos',v:1,items})],n,{type:'application/json'});
