@@ -44,19 +44,13 @@ header{background:var(--sea);padding:calc(8px + env(safe-area-inset-top,0px)) 16
 <div class="mes" id="navmes"><button id="ant" aria-label="Mes anterior">‹</button><h1 id="mes"></h1><button id="sig" aria-label="Mes siguiente">›</button></div></header>
 
 <style>
-.rueda{background:var(--sea);margin-inline:-16px;padding:2px 10px 46px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(76px,auto);place-items:center}
-.rueda button{padding:4px 0;min-height:72px;width:100%;display:grid;justify-items:center;font-size:14px;font-weight:600;line-height:1.3;border-radius:14px}
-.rueda .cero .ic{background:none;color:var(--soft);border:1.5px solid var(--soft)}.rueda .cero{color:var(--soft)}
-#rosca{grid-area:2/2/4/4;position:relative;width:100%;max-width:190px;aspect-ratio:1}#rosca svg{width:100%;display:block;transform:rotate(-90deg)}
-#rosca div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.25;font-size:14px}#rosca b{font-size:clamp(16px,5vw,21px);font-weight:800}
-.saldo{display:grid;grid-template-columns:72px 1fr 72px;gap:10px;align-items:center;margin-top:-36px}
-.saldo>button{height:72px;border-radius:50%;padding:0;display:grid;place-items:center;box-shadow:0 3px 10px #0003}.saldo svg.i{width:34px;height:34px;stroke-width:3}
-.saldo #b-mas{background:var(--teal);color:light-dark(#fff,#06242a)}
-.saldo div{background:var(--card);border-radius:18px;text-align:center;padding:9px 4px 6px;line-height:1.2;box-shadow:0 3px 10px #0002;font-size:14px}.saldo b{display:block;font-size:clamp(23px,7.4vw,31px);font-weight:800}
-.est{text-align:center;margin-top:12px}.est b{font-weight:800;font-size:18px}
+.hero{background:var(--sea);margin-inline:-16px;padding:14px 20px 26px;border-radius:0 0 26px 26px}
+.hero p{font-size:17px}.hero .big{font-size:clamp(46px,14.5vw,66px);line-height:1.05;font-weight:800;margin:2px 0 16px}
+.hero .bar{height:16px;border-radius:8px;background:light-dark(#fff,#0d1c24);margin:0 0 10px}.hero .bar i{border-radius:8px}
+.hero b{font-weight:800}.top1{display:flex;align-items:center;gap:14px;width:100%;text-align:start;padding:0;margin:26px 0 4px}
+.top1 .ic{width:58px;height:58px}.top1 .ic svg{width:30px;height:30px}.top1 span:last-child{flex:1}.top1 b{display:block;font-size:30px;line-height:1.1;font-weight:800}
+.fr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:17px}.fr:last-child{border:0}.fr .n{flex:none}.fr b{font-weight:600;overflow-wrap:anywhere}.fr small{color:var(--soft);font-size:14px;margin-left:6px;font-weight:400}
 .caja{background:var(--card);border-radius:18px;padding:14px 16px;margin-top:14px;box-shadow:0 1px 4px #0002}.caja h2{margin:0 0 4px}
-.caja.g{padding-inline:0;overflow:hidden;padding-bottom:0}.caja.g h2{padding-inline:16px}#graf{display:block;width:100%;height:210px}
-.av{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}.av li{background:light-dark(#fbdcea,#47172f);border-radius:14px;padding:11px 14px;font-weight:600}
 .tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-top:12px}.tres b{display:block;font-size:clamp(14px,4.3vw,19px);font-weight:800}.tres span{font-size:14px;color:var(--soft)}
 .cat{display:block;width:100%;text-align:start;padding:9px 0}.cat div{display:flex;justify-content:space-between;gap:10px}.cat b{font-weight:600}
 .bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--c)}
@@ -75,13 +69,8 @@ header{background:var(--sea);padding:calc(8px + env(safe-area-inset-top,0px)) 16
   <div class="btns"><button class="main">Empezar</button><button type="button" class="alt" id="ver">Ver un ejemplo</button></div></form>
 </section>
 <section id="v-inicio" hidden>
-  <div class="rueda" id="rueda"></div>
-  <div class="saldo"><button class="main" id="b-menos" aria-label="Anotar gasto"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><div><span id="hl"></span><b class="n" id="queda"></b></div><button id="b-mas" aria-label="Anotar ingreso"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
-  <div class="est"><b id="est"></b><p id="dia"></p></div>
-  <ul class="av" id="avisos"></ul>
-  <div class="caja g"><h2>Ritmo del mes</h2><svg id="graf" role="img" aria-label="Gasto acumulado del mes comparado con el ritmo ideal"></svg></div>
-  <div class="caja"><h2>Límites por categoría</h2><div id="cats"></div></div>
-  <div class="caja"><h2>Últimos gastos</h2><div id="ult"></div></div>
+  <div class="hero"><p id="hl"></p><p class="big n" id="queda"></p><div class="bar" id="barra"></div><p id="dia"></p><p id="punto" class="mal" style="font-weight:600"></p></div>
+  <div id="top"></div>
 </section>
 <section id="v-gastos" hidden><div class="f2" style="margin-top:16px"><select id="fcat" aria-label="Ver una categoría" style="font:inherit;color:inherit;min-height:46px;width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 10px"></select><input id="busca" type="search" placeholder="Buscar" aria-label="Buscar movimientos"></div><p id="ftot" style="margin-top:14px;font-size:20px;font-weight:800"></p><button class="alt imp" style="width:100%;margin-top:10px">Cargar resumen de la tarjeta</button><div id="lista"></div></section>
 <section id="v-fijos" hidden>
@@ -172,10 +161,9 @@ function calc(m){
  const enMes=x=>x.f.slice(0,7)===m,g=de('g').filter(enMes).sort((a,b)=>b.f.localeCompare(a.f)||b.ts-a.ts),ex=de('i').filter(enMes);
  const f=de('f').filter(x=>x.d<=m&&(!x.h||x.h>=m)),cu=de('c').map(x=>({...x,k:ix(m)-ix(x.d)+1})).filter(x=>x.k>0&&x.k<=x.q);
  const sum=a=>a.reduce((s,x)=>s+x.m,0),ing=vig(c.s,m)+sum(ex),comp=sum(f)+sum(cu),total=comp+sum(g),tope=vig(c.l,m)||ing;
- const dias=diasDe(m),hoy=m<cur()?dias:+ymd().slice(8),libre=Math.max(0,tope-comp),P=c.p&&c.p.d<dias?c.p:null;
- const ritmo=d=>P?(d<=P.d?comp+(Math.max(P.m,comp)-comp)*d/P.d:Math.max(P.m,comp)+(tope-Math.max(P.m,comp))*(d-P.d)/(dias-P.d)):comp+libre*d/dias;
+ const dias=diasDe(m),hoy=m<cur()?dias:+ymd().slice(8),P=c.p&&c.p.d<dias?c.p:null;
  const pc={};[...g,...f,...cu].forEach(x=>pc[x.c]=(pc[x.c]||0)+x.m);
- return{c,g,ex,f,cu,ing,comp,total,tope,dias,hoy,libre,ritmo,pc,P,ord:Object.entries(pc).sort((a,b)=>b[1]-a[1])}}
+ return{c,g,ex,f,cu,ing,comp,total,tope,dias,hoy,pc,P,ord:Object.entries(pc).sort((a,b)=>b[1]-a[1])}}
 function avisos(r){const a=[];if(r.total>r.tope)a.push(`Te pasaste del límite del mes por ${fmt(r.total-r.tope)}.`);
  if(r.P&&r.hoy<=r.P.d&&r.total>r.P.m)a.push(`Ya superaste los ${fmt(r.P.m)} que pusiste para el día ${r.P.d}.`);
  for(const[k,v]of r.ord){const l=r.c.lc[k];if(l&&v>l)a.push(`${k}: te pasaste por ${fmt(v-l)}.`);else if(l&&v>=l*.8)a.push(`${k}: ya usaste el ${Math.round(v/l*100)}% del límite.`)}return a}
@@ -184,23 +172,28 @@ const nada=t=>`<p class="soft">${t}</p>`,tres=a=>a.map(([k,v])=>`<div><span>${k}
 
 function render(){
  const r=calc(mes),listo=Object.keys(cfg().s).length>0;
- $('demo').hidden=!demo;$('v-alta').hidden=listo;$('nav').hidden=$('navmes').hidden=!listo;$('mas').hidden=!listo||!(tab==='gastos'||tab==='fijos');
+ $('demo').hidden=!demo;$('v-alta').hidden=listo;$('nav').hidden=$('navmes').hidden=!listo;$('mas').hidden=!listo||!(tab==='inicio'||tab==='gastos'||tab==='fijos');
  TABS.forEach(([k])=>$('v-'+k).hidden=!listo||tab!==k);
- const ini=listo&&tab==='inicio';
+ 
  if(!listo)return;
  $('mes').textContent=nom(mes)+(mes.slice(0,4)===cur().slice(0,4)?'':' '+mes.slice(0,4));$('sig').disabled=mes>=cur();
  $('nav').innerHTML=TABS.map(([k,v])=>`<button data-t="${k}" ${k===tab?'aria-current="page"':''}>${svg(k)}${v}</button>`).join('');
- const q=r.tope-r.total,dif=r.total-r.ritmo(r.hoy),pas=mes<cur(),falt=r.dias-r.hoy+1;
- $('hl').textContent=q<0?'Te pasaste por':pas?'Te sobró del límite':'Te queda';
- $('queda').textContent=fmt(Math.abs(q));
- $('est').textContent=pas?(q<0?'Cerraste pasado':'Cerraste dentro del límite'):q<0?'Frená un poco':dif>r.libre*.08?`Vas rápido: ${fmt(dif)} arriba del ritmo`:dif>0?'Venís justo':'Venís bien';
- $('est').classList.toggle('mal',q<0||!pas&&dif>r.libre*.08);
- $('dia').textContent=pas||q<=0?'':falt===1?'Es el último día del mes.':`Son ${fmt(q/falt)} por día hasta fin de mes.`;
- let ac=0;const tp=[...cats()].sort((a,b)=>(r.pc[b]||0)-(r.pc[a]||0)).slice(0,12),sl=cats().filter(k=>tp.includes(k)),ult=sl.length-8;
- $('rueda').innerHTML=sl.map((k,i)=>{const v=r.pc[k]||0,[f,c]=i<4?[1,i+1]:i<8?[2+(i-4>>1),i%2?4:1]:[4,i-8+(ult<3?2:1)],p=v/r.total*100;return`<button data-n="${esc(k)}" class="${v?'':'cero'}" style="grid-area:${f}/${c}" aria-label="Anotar en ${esc(k)}">${redondo(k)}${v?(p<1?'<1':Math.round(p))+'%':'0%'}</button>`}).join('')+`<div id="rosca"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--bg)" stroke-width="14"/>${r.ord.map(([k,v])=>{const p=v/r.total*100,o=ac;ac+=p;return`<circle cx="50" cy="50" r="42" fill="none" stroke="${color(k)}" stroke-width="14" pathLength="100" stroke-dasharray="${Math.max(.4,p-.7)} 100" stroke-dashoffset="${-o}"/>`}).join('')}</svg><div><span>Gastado</span><b class="n mal">${fmt(r.total)}</b><span>de ${fmt(r.tope)}</span></div></div>`;
- $('avisos').innerHTML=avisos(r).map(a=>`<li>${esc(a)}</li>`).join('');
- $('cats').innerHTML=Object.entries(r.c.lc).map(([k,l])=>{const v=r.pc[k]||0;return`<button class="cat" data-c="${esc(k)}"><div><b>${esc(k)}</b><span class="n ${v>l?'mal':''}">${fmt(v)} <span class="soft">de ${fmt(l)}</span></span></div><div class="bar" style="--c:${color(k)}"><i style="width:${Math.min(100,v/l*100)}%"></i></div></button>`}).join('')||nada('Poné un tope a lo que más se te va y te avisamos. Se cargan en Límites.');
- $('ult').innerHTML=r.g.slice(0,4).map(x=>it(x,(x.n?x.c+' · ':'')+dia(x.f))).join('')||nada('Tocá el botón − para anotar el primero.');
+ const q=r.tope-r.total,pas=mes<cur(),lim=vig(r.c.l,mes)?'tu límite':'lo que cobrás';
+ $('hl').textContent=pas?`En ${nom(mes)} gastaste`:'Llevás gastado';$('queda').textContent=fmt(r.total);
+ $('barra').innerHTML=`<i style="width:${Math.min(100,r.total/(r.tope||1)*100)}%;--c:var(--${q<0?'hot':'teal'})"></i>`;
+ $('dia').innerHTML=q<0?`Te pasaste por <b class="n mal">${fmt(-q)}</b> de ${lim}, que es ${fmt(r.tope)}`:`${pas?'Te sobraron':'Te quedan'} <b class="n">${fmt(q)}</b> ${pas?'de':'para llegar a'} ${lim}, que es ${fmt(r.tope)}`;
+ $('punto').textContent=!pas&&r.P&&r.hoy<=r.P.d&&r.total>r.P.m?`Ya pasaste los ${fmt(r.P.m)} que pusiste para el día ${r.P.d}.`:'';
+ // En qué se fue: los gastos fijos no cuentan acá, porque ya se sabe que están
+ const va=[...r.g,...r.cu],pv={};va.forEach(x=>pv[x.c]=(pv[x.c]||0)+x.m);
+ const ov=Object.entries(pv).sort((a,b)=>b[1]-a[1]),aviso=k=>{const l=r.c.lc[k],v=r.pc[k];return!l||v<l*.8?'':`<span class="mal" style="font-weight:600">${v>l?`Te pasaste ${fmt(v-l)} del límite`:`Ya usaste el ${Math.round(v/l*100)}% del límite`}</span>`};
+ if(!ov.length)$('top').innerHTML=`<p style="margin-top:26px;font-size:17px">Cuando anotes gastos, acá vas a ver en qué se te va más la plata.</p>`;
+ else{const[k,v]=ov[0],gr={};va.filter(x=>x.c===k).forEach(x=>{const n=grupo(x);(gr[n]??={n,m:0,q:0}).m+=x.m;gr[n].q++});
+  const gs=Object.values(gr).sort((a,b)=>b.m-a.m),nm=va.some(x=>x.c===k&&x.n&&grupo(x)===gs[0].n)&&gs[0].m>=v*.4;
+  $('top').innerHTML=`<button class="top1" data-c="${esc(k)}">${redondo(k)}<span>Donde más gastaste<b>${esc(k)}</b></span></button>
+  <p style="font-size:17px;margin-top:8px">Se te fueron <b class="n">${fmt(v)}</b>${nm?`, sobre todo en <b>${esc(gs[0].n)}</b>`:''}. ${aviso(k)}</p>
+  <div class="caja" style="padding-block:4px">${gs.slice(0,4).map(x=>`<div class="fr"><b>${esc(x.n)}${x.q>1?`<small>${x.q} veces</small>`:''}</b><span class="n">${fmt(x.m)}</span></div>`).join('')}</div>
+  <button data-c="${esc(k)}" class="alt" style="width:100%;margin-top:12px">Ver todo lo de ${esc(k)}</button>`
+  +(ov.length>1?`<h2 style="margin-top:32px">Después, en</h2>${ov.slice(1,4).map(([k,v])=>`<button class="it" data-c="${esc(k)}">${redondo(k)}<span><b>${esc(k)}</b>${aviso(k)?`<small>${aviso(k)}</small>`:''}</span><b class="n">${fmt(v)}</b></button>`).join('')}`:'')}
  lista(r);
  $('lf').innerHTML=r.f.map(x=>it(x,x.c)).join('')||nada('Alquiler, internet, gimnasio: cargalos una vez y se descuentan todos los meses.');
  $('lc').innerHTML=r.cu.map(x=>it(x,`${x.c} · cuota ${x.k} de ${x.q}`)).join('')||nada('No tenés cuotas este mes.');
@@ -208,26 +201,22 @@ function render(){
  $('mas').setAttribute('aria-label',tab==='fijos'?'Agregar gasto fijo':'Anotar gasto');
  if(!$('v-limites').contains(document.activeElement)||document.activeElement.tagName!=='INPUT'){
   $('l-s').value=pts(vig(r.c.s,mes));$('l-l').value=pts(vig(r.c.l,mes));$('l-d').value=r.c.p?.d||'';$('l-m').value=pts(r.c.p?.m);
-  $('llc').innerHTML=cats().map((k,i)=>`<label class="fila"><span>${redondo(k)}${esc(k)}</span><input class="plata" id="lim${i}" data-l="${esc(k)}" inputmode="numeric" placeholder="Sin límite" value="${pts(r.c.lc[k])}"></label>`).join('')}
+  $('llc').innerHTML=cats().map((k,i)=>`<label class="fila"><span>${redondo(k)}<span>${esc(k)}${r.pc[k]?`<small class="soft" style="display:block;font-weight:400;font-size:14px;line-height:1.2">Llevás ${fmt(r.pc[k])}</small>`:''}</span></span><input class="plata" id="lim${i}" data-l="${esc(k)}" inputmode="numeric" placeholder="Sin límite" value="${pts(r.c.lc[k])}"></label>`).join('')}
  const a=calc(mv(mes,-1)),hay=a.g.some(x=>+x.f.slice(8)<16)&&vig(r.c.s,mv(mes,-1))>0,sob=r.ing-r.total;
  $('rt').textContent=pas?(sob>=0?`En ${nom(mes)} te sobraron ${fmt(sob)}`:`En ${nom(mes)} gastaste ${fmt(-sob)} de más`):`Así viene ${nom(mes)}`;
  $('rd').textContent=(r.ord[0]?`Donde más gastaste fue en ${r.ord[0][0]}. `:'')+(hay&&pas?`En total, ${fmt(Math.abs(r.total-a.total))} ${r.total>a.total?'más':'menos'} que en ${nom(mv(mes,-1))}.`:'');
  $('r3').innerHTML=tres([['Ingresos',fmt(r.ing)],['Gastos',fmt(r.total)],[sob<0?'Faltó':pas?'Sobró':'Queda',fmt(Math.abs(sob))]]);
  $('rc').innerHTML=r.ord.map(([k,v])=>{const d=v-(a.pc[k]||0);return`<button class="cat" data-c="${esc(k)}"><div><b>${esc(k)}</b><span class="n">${fmt(v)} ›</span></div><div class="soft"><span>${Math.round(v/r.total*100)}% del total</span>${hay?`<span class="n ${d>0?'mal':''}">${d?fmt(Math.abs(d))+(d>0?' más':' menos'):'Igual'}</span>`:''}</div></button>`}).join('')||nada('Sin gastos.');
  $('rg').innerHTML=[...r.g].sort((x,y)=>y.m-x.m).slice(0,5).map(x=>it(x,x.c+' · '+x.f.slice(8)+'/'+x.f.slice(5,7))).join('')||nada('Sin gastos diarios.');
- estado();if(ini)graf(r)}
+ estado()}
 const dia=f=>{const d=new Date(+f.slice(0,4),f.slice(5,7)-1,+f.slice(8)),h=new Date;h.setHours(0,0,0,0);const k=Math.round((h-d)/864e5);return k===0?'Hoy':k===1?'Ayer':['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][d.getDay()]+' '+f.slice(8)+'/'+f.slice(5,7)};
 function lista(r){const b=$('busca').value.toLowerCase(),o={};$('fcat').innerHTML='<option value="">Todas</option>'+cats().map(k=>`<option ${k===fc?'selected':''}>${esc(k)}</option>`).join('');$('ftot').textContent=fc?`${fc}: ${fmt(r.pc[fc]||0)} en ${nom(mes)}`:'';
  const ot=fc?[...r.f,...r.cu].filter(x=>x.c===fc&&(x.n||'').toLowerCase().includes(b)):[];
  [...r.g,...r.ex].filter(x=>(!fc||x.c===fc)&&((x.c||'ingreso')+' '+(x.n||'')).toLowerCase().includes(b)).forEach(x=>(o[x.f]??=[]).push(x));
  $('lista').innerHTML=(ot.length?`<div class="diah"><span>Fijos y cuotas</span><span class="n">${fmt(ot.reduce((s,x)=>s+x.m,0))}</span></div><div class="caja" style="padding-block:4px">${ot.map(x=>it(x,x.t==='c'?`Cuota ${x.k} de ${x.q}`:'Fijo')).join('')}</div>`:'')+(Object.keys(o).sort().reverse().map(f=>{const g=o[f].filter(x=>x.t==='g').reduce((s,x)=>s+x.m,0);return`<div class="diah"><span>${dia(f)}</span><span class="n">${g?fmt(g):''}</span></div><div class="caja" style="padding-block:4px">${o[f].map(x=>it(x,x.n&&x.c||(x.t==='i'?'Ingreso':'Gasto'))).join('')}</div>`}).join('')||(ot.length?'':`<p class="soft" style="margin-top:16px">${b||fc?'No hay movimientos con ese filtro.':'Todavía no anotaste nada este mes.'}</p>`))}
-function graf(r=calc(mes)){
- const s=$('graf'),W=s.clientWidth,H=210;if(!W)return;const ac=[r.comp];for(let d=1;d<=r.hoy;d++)ac[d]=ac[d-1]+r.g.filter(x=>+x.f.slice(8)===d).reduce((t,x)=>t+x.m,0);
- const mx=Math.max(r.tope,ac[r.hoy],1)*1.18,pad=18,X=d=>pad+(W-2*pad)*d/r.dias,Y=v=>H-26-(H-44)*v/mx;
- const id=[0,...(r.P?[r.P.d]:[]),r.dias].map(d=>X(d)+','+Y(r.ritmo(d))).join(' '),re=ac.map((v,d)=>X(d)+','+Y(v)).join(' ');
- s.setAttribute('viewBox',`0 0 ${W} ${H}`);
- s.innerHTML=`<path d="M0,${H}V${Y(r.comp)}H${X(0)}L${re.replace(/ /g,'L')}V${H}Z" fill="var(--sea)"/><line x1="0" x2="${W}" y1="${Y(r.tope)}" y2="${Y(r.tope)}" stroke="var(--ink)" stroke-width="1.5"/><polyline points="${id}" fill="none" stroke="var(--brown)" stroke-width="2.5" stroke-dasharray="6 5"/><polyline points="${re}" fill="none" stroke="var(--hot)" stroke-width="4.5" stroke-linejoin="round"/><circle cx="${X(r.hoy)}" cy="${Y(ac[r.hoy])}" r="7" fill="var(--hot)"/><g font-size="14" font-weight="600" fill="var(--ink)"><text x="${pad}" y="${Y(r.tope)-7}">Límite ${fmt(r.tope)}</text><text x="${pad}" y="${H-7}">Día 1</text><text x="${W-pad}" y="${H-7}" text-anchor="end">${r.dias}</text><text x="${W/2}" y="${H-7}" text-anchor="middle" fill="var(--brown)">- - - ritmo ideal</text></g>`}
-const ro=new ResizeObserver(()=>{if(!$('graf').hasAttribute('hidden'))graf()});ro.observe($('graf'));
+// Junta gastos parecidos para explicar en qué se fue la plata
+const GR=[['San Cristóbal',/SAN CRISTOBAL/],['Nafta',/AXION|\bYPF\b|SHELL|PUMA|EST DE SERVICIO|NAFTA/],['Peajes',/AUTOPISTA|AUBASA|PEAJE/],['PedidosYa',/PEDIDOSYA/],['Uber',/UBER|\bUBR\b/],['Día',/^DIA TIENDA/],['PlayStation',/PLAYSTATION/],['Steam',/STEAM/],['Mercado Libre',/MERCADOLIBRE/],['YouTube',/YOUTUBE/]];
+const grupo=x=>{const n=(x.n||'').trim();return n?(GR.find(([,e])=>e.test(n.toUpperCase()))||[n])[0]:x.f?dia(x.f):'Sin detalle'};
 
 function toast(t,un){$('tt').textContent=t;$('undo').hidden=!un;$('undo').onclick=()=>{un();$('toast').hidden=true};$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,6000)}
 let fija='';const rapido=()=>tipo==='g'&&!edit&&!fija;
@@ -243,7 +232,6 @@ function abrir(id,t='g',c=''){const x=id&&D()[id];edit=x?id:null;tipo=x?x.t:t;fi
 $('tec').innerHTML=['1','2','3','4','5','6','7','8','9','000','0','⌫'].map(k=>`<button type="button" data-d="${k}" ${k==='⌫'?'aria-label="Borrar número"':''}>${k}</button>`).join('');
 $('tec').onclick=e=>{const k=e.target.dataset.d;if(!k)return;const v=$('monto').value.replace(/\D/g,'');$('monto').value=pts(num((k==='⌫'?v.slice(0,-1):v+k).slice(0,12)));$('err').textContent=''};
 $('gcat').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;$('cat').value=b.dataset.g;rapido()?$('form').requestSubmit():pintar()};
-$('b-menos').onclick=()=>abrir();$('b-mas').onclick=()=>abrir(null,'i');
 $('form').onsubmit=e=>{e.preventDefault();const m=num($('monto').value),n=$('nota').value.trim(),c=$('cat').value,old=edit&&D()[edit],mal=t=>$('err').textContent=t;
  if(!m){if(rapido())$('cat').value='';return mal('Primero poné el monto.')}if(tipo!=='i'&&!c)return mal('Elegí una categoría.');
  let v={t:tipo,m,n,ts:old?.ts||Date.now()},id=edit||'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -261,7 +249,7 @@ $('mas').onclick=()=>abrir(null,tab==='fijos'?'f':'g');
 $('nav').onclick=e=>{const t=e.target.closest('[data-t]')?.dataset.t;if(t){tab=t;fc='';$('busca').value='';render();scrollTo(0,0)}};
 $('ant').onclick=()=>{mes=mv(mes,-1);render()};$('sig').onclick=()=>{mes=mv(mes,1);render()};
 $('fcat').onchange=e=>{fc=e.target.value;lista(calc(mes))};$('busca').oninput=()=>lista(calc(mes));
-document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-e],[data-n],button[data-c]');if(!b)return;if(b.dataset.n)return abrir(null,'g',b.dataset.n);if(b.dataset.e)abrir(b.dataset.e);else{fc=b.dataset.c;$('busca').value='';tab='gastos';render();scrollTo(0,0)}});
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-e],button[data-c]');if(!b)return;if(b.dataset.e)abrir(b.dataset.e);else{fc=b.dataset.c;$('busca').value='';tab='gastos';render();scrollTo(0,0)}});
 document.addEventListener('input',e=>{if(e.target.classList.contains('plata'))e.target.value=pts(num(e.target.value))});
 $('v-limites').addEventListener('change',e=>{const c=cfg(),i=e.target.id,n=num(e.target.value);
  if(i==='l-s'){if(n)setCfg({s:{...c.s,[mes]:n}})}else if(i==='l-l')setCfg({l:{...c.l,[mes]:n}});
@@ -280,7 +268,7 @@ $('ver').onclick=()=>{demo=ejemplo();mes=cur();tab='inicio';render();scrollTo(0,
 const REG=[['Juegos',/RIOT|STEAM|PLAYSTATION|PC GAM|XBOX|NINTENDO|EPIC ?GAMES/],['Suscripciones',/SPOTIFY|YOUTUBE|ANTHROPIC|OPENAI|APPLE\.COM|NETFLIX|DISNEY|HBO|GOOGLE/],['Transporte',/UBER|\bUBR\b|CABIFY|DIDI|SUBTE|EMOVA|\bSUBE\b/],['Auto',/AXION|\bYPF\b|SHELL|EST DE SERVICIO|AUTOPISTA|AUBASA|PEAJE|PARKING|ESTACIONAM|SAN CRISTOBAL|REPUESTO|HOLLEY/],['Supermercado',/PEDIDOSYA (MARKET|CARREFOU)|\bVEA|^DIA TIENDA|VITAL SUPER|COTO|CARREFOUR|JUMBO|\bDISCO\b|CHANGOMAS|SUPERMERC/],['Comida',/PEDIDOSYA|RAPPI|DONALD|BURGER|SANDWICH|SUSHI|PIZZ|RESTAURANT|\bBAR\b|CAFE/],['Servicios',/^PERSONAL\b|MOVISTAR|^CLARO|TELECENTRO|FIBERTEL|EDENOR|EDESUR|METROGAS|AYSA|NATURGY/],['Salud',/FARMA|SPORTCLU|MEGATLON|\bGYM\b|OSDE|SWISS MED/],['Compras',/MERCADOLIBRE|ELECTRO|BIDCOM|PARFUM|FRAVEGA|MUSIMUNDO|CETROGAR|AMAZON/],['Ropa',/QUIKSILVER|ADIDAS|NIKE|ZARA|DEXTER/]];
 const MM='ene feb mar abr may jun jul ago sep oct nov dic'.split(' '),dec=s=>+s.replace(/\./g,'').replace(',','.');
 const fec=(d,m,a)=>{const i=/\d/.test(m)?+m:MM.indexOf(m.toLowerCase().slice(0,3))+1;return i>0&&i<13?(a.length===2?'20'+a:a)+'-'+p2(i)+'-'+p2(+d):''};
-const limpio=s=>{const t=s.replace(/^(MERPAGO|DLO|PAYU\*AR|EBN|WL) ?\*/i,'').replace(/\S*USD\s*[\d.,]+.*$/,'').replace(/\s+[\d-]{6,}.*$/,'').replace(/\s+P1\w+\s*$/,'').replace(/\*/g,' ').replace(/\s+/g,' ').trim();return t.toLowerCase().replace(/(^|[ .])\p{L}/gu,c=>c.toUpperCase()).slice(0,40)};
+const limpio=s=>{const t=s.replace(/^(MERPAGO|DLO|PAYU\*AR|EBN|WL) ?\*/i,'').replace(/\S*USD\s*[\d.,]+.*$/,'').replace(/\s+[\d-]{6,}.*$/,'').replace(/(\s+[A-Z]{2,4})?\d{7,}.*$/,'').replace(/\s+P1\w+\s*$/,'').replace(/\*/g,' ').replace(/\s+/g,' ').trim();return t.toLowerCase().replace(/(^|[ .])\p{L}/gu,c=>c.toUpperCase()).slice(0,40)};
 function leer(L){const F='(\\d{2})[-/. ]([A-Za-z]{3,4}|\\d{2})[-/. ](\\d{4}|\\d{2})',re=new RegExp('^'+F+'\\s+(.+?)\\s+(-?[\\d.]+,\\d{2}-?)$');
  let cierre='',tot=null,imp=0;const G=[],ya={};
  L.forEach((l,i)=>{if(!cierre&&/CIERRE ACTUAL/i.test(l))for(const x of L.slice(i,i+4)){const f=x.match(new RegExp(F));if(f){cierre=fec(f[1],f[2],f[3]);break}}
@@ -320,7 +308,7 @@ $('i-si').onclick=()=>{const a=rs.R.filter(x=>x.on),u=num($('usd').value);if(a.s
  try{if(u)localStorage.setItem('gastos-usd',u)}catch{}mes=rs.me>cur()?cur():rs.me;tab='resumen';varios(o);$('dimp').close();scrollTo(0,0);toast(`Se cargaron ${a.length} movimientos`,()=>varios(un))};
 
 // Versión: tiene que coincidir con version.json. Si en el servidor hay otra, ofrece actualizar
-const VERSION='2';
+const VERSION='3';
 $('ver-n').textContent='Versión '+VERSION;
 async function hayNueva(){try{const j=await(await fetch('version.json',{cache:'no-store'})).json();$('nueva-v').hidden=!j.version||j.version===VERSION}catch{}}
 $('act').onclick=()=>location.reload();

@@ -1,6 +1,6 @@
 // Guarda la app en el celular para que abra sin internet.
 // Con conexión busca siempre la última versión; sin conexión usa la guardada.
-const CACHE = 'gastos-2';
+const CACHE = 'gastos-3';
 const ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png',
   'overpass-400.woff2', 'overpass-600.woff2', 'overpass-800.woff2', 'pdf.min.js', 'pdf.worker.min.js'];
 
