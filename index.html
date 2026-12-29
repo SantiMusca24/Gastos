@@ -5,8 +5,8 @@
 <title>Control de gastos</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icono-192.png">
-<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" href="logo-192.png">
+<link rel="apple-touch-icon" href="logo-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gastos">
@@ -16,14 +16,14 @@
 :root{color-scheme:light dark;--sea:light-dark(#e3e8ff,#26305f);--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0d1230,#f1f3ff);--soft:light-dark(#575c74,#a5acc8);--line:light-dark(#e5e4e0,#262d49);--hot:light-dark(#cf3216,#ff8d74);--pri:light-dark(#2440ff,#91a0ff);--on:light-dark(#fff,#0a0d18);--teal:light-dark(#0a7a55,#5fd6a8);--card:light-dark(#f5f4f1,#151a2e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
-body{margin:0;background:light-dark(#dcdad4,#05070e);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;margin:0;background:light-dark(#dcdad4,#05070e);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
 .app{position:relative;max-width:480px;overflow-x:clip;margin:auto;background:var(--bg);min-height:100vh;min-height:100dvh;padding-bottom:160px}
 h1,h2,p{margin:0}h2{font-size:20px;line-height:1.2;font-weight:750;margin:26px 0 8px}
 .w{padding-inline:16px}.soft{color:var(--soft);font-size:15px}
 button,input{font:inherit;color:inherit;min-height:46px;border-radius:12px}
 button{border:0;background:none;cursor:pointer;padding:0 14px;touch-action:manipulation}button{transition:scale .18s}button:active{scale:.95}
 :focus-visible{outline:3px solid var(--pri);outline-offset:2px}
-input{width:100%;border:1.5px solid var(--line);background:var(--bg);padding:6px 12px}
+input{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}input{width:100%;border:1.5px solid var(--line);background:var(--bg);padding:6px 12px}
 label{display:block;font-weight:600;font-size:15px;margin-top:12px}label input{margin-top:4px;font-weight:400}
 .main{background:var(--pri);color:var(--on);font-weight:750}.alt{border:1.5px solid var(--ink);font-weight:600}
 .n{font-variant-numeric:tabular-nums;white-space:nowrap}.mal{color:var(--hot)}
@@ -36,12 +36,12 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <style>
 header,main{position:relative;z-index:1}#agua{position:absolute;inset:0 0 auto;height:0;background:#0c1434;border-radius:0 0 34px 34px;overflow:hidden}#agua canvas{position:absolute;inset:0;width:100%;height:100%}#agua i{position:absolute;inset:auto 0 0;height:0;transition:height .8s}
 .ini header{color:#fff}header{padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px}
-.mes{display:flex;align-items:center;justify-content:space-between}.mes h1{font-size:20px;font-weight:750}.mes h1::first-letter{text-transform:uppercase}.mes button{font-size:28px;width:48px;padding:0}.mes button:disabled{opacity:.25}
+.mes{display:flex;align-items:center;justify-content:space-between}.mes h1{font-size:20px;font-weight:750}.mes h1::first-letter{text-transform:uppercase}.mes button{width:48px;padding:0;display:grid;place-items:center}.mes svg.i{width:26px;height:26px}.mes button:disabled{opacity:.25}
 #nueva-v,#demo{display:flex;align-items:center;justify-content:space-between;background:light-dark(#0d1230,#26305f);color:#fff;border-radius:14px;padding-left:14px;font-size:15px}#nueva-v button,#demo button{text-decoration:underline;font-weight:600}
 </style>
 <div id="agua" hidden aria-hidden="true"><i></i><canvas></canvas></div>
 <header><div id="nueva-v" hidden><span>Hay una versión nueva</span><button id="act">Actualizar</button></div><div id="demo" hidden><span>Datos de ejemplo</span><button id="salir">Usar los míos</button></div>
-<div class="mes" id="navmes"><button id="ant" aria-label="Mes anterior">‹</button><h1 id="mes"></h1><button id="sig" aria-label="Mes siguiente">›</button></div></header>
+<div class="mes" id="navmes"><button id="ant" aria-label="Mes anterior"><i data-i="izq"></i></button><h1 id="mes"></h1><button id="sig" aria-label="Mes siguiente"><i data-i="der"></i></button></div></header>
 
 <style>
 .hero{color:#fff;padding:22px 6px 34px}.hero p{font-size:17px}.hero .mal{color:inherit}.hero b{font-weight:750}
@@ -58,7 +58,7 @@ header,main{position:relative;z-index:1}#agua{position:absolute;inset:0 0 auto;h
 .it small{display:block;color:var(--soft);font-size:14px;line-height:1.3}.it b{overflow-wrap:anywhere;font-weight:600}.ent{color:var(--teal)}
 .diah{display:flex;justify-content:space-between;font-weight:600;font-size:15px;color:var(--soft);margin:18px 4px -8px}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fila{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:12px;align-items:center;margin-top:8px;font-size:16px}.fila input{margin:0}.fila{font-size:15px}.fila>span{display:flex;align-items:center;gap:10px}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.imp,#bk,#rst,.tec button,#cerrar{display:flex;align-items:center;justify-content:center;gap:9px}.imp svg.i,#bk svg.i,#rst svg.i{width:20px;height:20px}#rc svg.i{width:17px;height:17px;vertical-align:-3px;margin:0 -4px 0 3px;color:var(--soft)}.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 </style>
 <main class="w">
 <section id="v-alta" hidden>
@@ -72,7 +72,7 @@ header,main{position:relative;z-index:1}#agua{position:absolute;inset:0 0 auto;h
   <div class="hero"><p id="hl"></p><p class="big n" id="queda"></p><p id="dia"></p><p id="punto" class="mal" style="font-weight:600"></p></div>
   <div id="top"></div>
 </section>
-<section id="v-gastos" hidden><div class="f2" style="margin-top:16px"><select id="fcat" aria-label="Ver una categoría" style="font:inherit;color:inherit;min-height:46px;width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 10px"></select><input id="busca" type="search" placeholder="Buscar" aria-label="Buscar movimientos"></div><p id="ftot" style="margin-top:14px;font-size:20px;font-weight:750"></p><button class="alt imp" style="width:100%;margin-top:10px">Cargar resumen de la tarjeta</button><div id="lista"></div></section>
+<section id="v-gastos" hidden><div class="f2" style="margin-top:16px"><select id="fcat" aria-label="Ver una categoría" style="font:inherit;color:inherit;min-height:46px;width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 10px"></select><input id="busca" type="search" placeholder="Buscar" aria-label="Buscar movimientos"></div><p id="ftot" style="margin-top:14px;font-size:20px;font-weight:750"></p><button class="alt imp" style="width:100%;margin-top:10px"><i data-i="pdf"></i>Cargar resumen de la tarjeta</button><div id="lista"></div></section>
 <section id="v-fijos" hidden>
   <div class="caja"><h2>Gastos fijos</h2><div id="lf"></div></div><div class="caja"><h2>Cuotas</h2><div id="lc"></div></div><div class="caja"><h2>Ingresos extra del mes</h2><div id="li"></div></div>
 </section>
@@ -84,10 +84,10 @@ header,main{position:relative;z-index:1}#agua{position:absolute;inset:0 0 auto;h
   <div class="f2"><label>Al día<input id="l-d" inputmode="numeric" placeholder="15"></label><label>no más de<input id="l-m" class="plata" inputmode="numeric"></label></div></div>
   <div class="caja"><h2>Límite por categoría</h2><p class="soft">Te avisa al llegar al 80% y cuando te pasás.</p><div id="llc"></div>
   <form id="nueva" class="fila"><input id="ncat" placeholder="Nueva categoría" aria-label="Nueva categoría" maxlength="24"><button class="alt">Agregar</button></form></div>
-  <div class="caja"><h2>Copia de seguridad</h2><p class="soft">Tus datos están solo en este celular. Guardá una copia cada tanto, y usala si cambiás de teléfono.</p><p class="soft" id="guarda"></p><div class="btns"><button class="main" id="bk">Guardar copia</button><button class="alt" id="rst">Restaurar</button></div><input type="file" id="fbk" accept="application/json,.json" hidden></div>
+  <div class="caja"><h2>Copia de seguridad</h2><p class="soft">Tus datos están solo en este celular. Guardá una copia cada tanto, y usala si cambiás de teléfono.</p><p class="soft" id="guarda"></p><div class="btns"><button class="main" id="bk"><i data-i="bajar"></i>Guardar copia</button><button class="alt" id="rst"><i data-i="subir"></i>Restaurar</button></div><input type="file" id="fbk" accept="application/json,.json" hidden></div>
   <p class="soft" id="ver-n" style="text-align:center;margin-top:16px"></p>
 </section>
-<section id="v-resumen" hidden><h2 id="rt" style="font-size:28px"></h2><p id="rd"></p><div class="caja" style="padding-top:2px"><div class="tres" id="r3"></div></div><div class="caja"><h2>Por categoría</h2><div id="rc"></div></div><div class="caja"><h2>Tus gastos más grandes</h2><div id="rg"></div></div><button class="alt imp" style="width:100%;margin-top:16px">Cargar resumen de la tarjeta</button></section>
+<section id="v-resumen" hidden><h2 id="rt" style="font-size:28px"></h2><p id="rd"></p><div class="caja" style="padding-top:2px"><div class="tres" id="r3"></div></div><div class="caja"><h2>Por categoría</h2><div id="rc"></div></div><div class="caja"><h2>Tus gastos más grandes</h2><div id="rg"></div></div><button class="alt imp" style="width:100%;margin-top:16px"><i data-i="pdf"></i>Cargar resumen de la tarjeta</button></section>
 </main></div>
 
 <style>
@@ -103,11 +103,11 @@ dialog{width:min(480px,100%);max-width:100%;max-height:96%;margin:auto auto 0;bo
 #form .f2 label{margin-top:8px}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(168px + env(safe-area-inset-bottom,0px));max-width:448px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:3;font-weight:600}#toast button{text-decoration:underline}
 </style>
-<button id="mas" class="main" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+<button id="mas" class="main" hidden><i data-i="mas"></i></button>
 <nav id="nav" hidden aria-label="Secciones"><i id="nav-i"></i><div id="nav-b"></div></nav>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Deshacer</button></div>
 <dialog id="dlg" aria-label="Anotar"><form id="form">
-  <div class="seg"><i id="seg-i"></i><div id="seg" style="display:contents"></div><button type="button" id="cerrar" aria-label="Cancelar">✕</button></div>
+  <div class="seg"><i id="seg-i"></i><div id="seg" style="display:contents"></div><button type="button" id="cerrar" aria-label="Cancelar"><i data-i="x"></i></button></div>
   <label style="margin-top:6px;text-align:center"><span id="lm" class="soft">Monto</span><input id="monto" class="plata" inputmode="none" placeholder="$0" autocomplete="off"></label>
   <div class="f2" id="b-det"><label><span id="ln">Detalle (opcional)</span><input id="nota" maxlength="60" autocomplete="off"></label><label id="b-fec">Fecha (vacía: hoy)<input id="fecha" type="date"></label></div>
   <div class="f2" id="b-cuo"><label>Cantidad de cuotas<input id="ncu" inputmode="numeric" placeholder="6"></label><label>Este mes pagás la<input id="kcu" inputmode="numeric" placeholder="1"></label></div>
@@ -136,11 +136,40 @@ const p2=n=>String(n).padStart(2,'0'),ymd=()=>{const d=new Date;return d.getFull
 const ix=m=>+m.slice(0,4)*12+ +m.slice(5)-1,mv=(m,k)=>{const i=ix(m)+k;return Math.floor(i/12)+'-'+p2(i%12+1)},diasDe=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate();
 const MES='enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' '),nom=m=>MES[+m.slice(5)-1];
 const CATS=['Comida','Supermercado','Transporte','Salidas','Casa','Servicios','Salud','Ropa','Suscripciones','Otros','Auto','Juegos','Impuestos','Compras'];
-const IC={Comida:'M7 3v18M4 3v4a3 3 0 0 0 6 0V3M17 21V3c-2 1-3 4-3 8h3',Supermercado:'M3 4h2l2.5 11h10L20 7H6M9 19h.01M16 19h.01',Transporte:'M5 4h14v13H5zM5 11h14M8 17v3M16 17v3M8 14h.01M16 14h.01',Salidas:'M5 4h14l-7 8zM12 12v8M8 20h8',Casa:'M4 11l8-7 8 7v9H4zM10 20v-6h4v6',Servicios:'M13 3L5 14h6l-1 7 8-11h-6z',Salud:'M9 4h6v5h5v6h-5v5H9v-5H4V9h5z',Ropa:'M8 4L3 8l2 4 2-1v9h10v-9l2 1 2-4-5-4c-1 3-7 3-8 0z',Suscripciones:'M4 11a8 8 0 0 1 14-4l2 2M20 4v5h-5M20 13a8 8 0 0 1-14 4l-2-2M4 20v-5h5',Otros:'M6 12h.01M12 12h.01M18 12h.01',
- Compras:'M5 8h14l1 13H4zM9 8V6a3 3 0 0 1 6 0v2',Auto:'M4 16v-4l2-6h12l2 6v4zM4 12h16M7 16v3M17 16v3',Juegos:'M7 7h10a5 5 0 0 1 4 8c-1 3-4 2-5-1H8c-1 3-4 4-5 1a5 5 0 0 1 4-8zM8 9v3M6.500 10.500h3M16 10h.01',Impuestos:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
- inicio:'M11 4a8 8 0 1 0 9 9h-9zM15 3a7 7 0 0 1 6 6h-6z',gastos:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',fijos:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',limites:'M4 18a9 9 0 1 1 16 0M12 14l4-5',resumen:'M5 20v-8M12 20V4M19 20V9',ing:'M12 20V5M6 11l6-6 6 6',tag:'M4 4h8l8 8-8 8-8-8zM8 8h.01'};
+// Íconos: Lucide (ver LICENCIAS.txt)
+const IC={
+ "Comida":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/><path d=\"M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7\"/>",
+ "Supermercado":"<path d=\"m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18\"/><path d=\"M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25\"/><circle cx=\"18\" cy=\"20\" r=\"2\"/><circle cx=\"8\" cy=\"20\" r=\"2\"/>",
+ "Transporte":"<path d=\"M8 6v6\"/><path d=\"M15 6v6\"/><path d=\"M2 12h19.6\"/><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><path d=\"M9 18h5\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>",
+ "Salidas":"<path d=\"M12 12 4.207 4.207A.707.707 0 0 1 4.707 3h14.586a.707.707 0 0 1 .5 1.207z\"/><path d=\"M12 12v10\"/><path d=\"M7 22h10\"/>",
+ "Casa":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>",
+ "Servicios":"<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\"/>",
+ "Salud":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"/><path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\"/>",
+ "Ropa":"<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23\"/>",
+ "Suscripciones":"<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>",
+ "Otros":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>",
+ "Compras":"<path d=\"M16 10a4 4 0 0 1-8 0\"/><path d=\"M3.103 6.034h17.794\"/><path d=\"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z\"/>",
+ "Auto":"<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\"/><circle cx=\"7\" cy=\"17\" r=\"2\"/><path d=\"M9 17h6\"/><circle cx=\"17\" cy=\"17\" r=\"2\"/>",
+ "Juegos":"<line x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\"/><line x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\"/><line x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\"/><line x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\"/><path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5\"/>",
+ "Impuestos":"<path d=\"M10 18v-7\"/><path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\"/><path d=\"M14 18v-7\"/><path d=\"M18 18v-7\"/><path d=\"M3 22h18\"/><path d=\"M6 18v-7\"/>",
+ "inicio":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>",
+ "gastos":"<path d=\"M13 16H8\"/><path d=\"M14 8H8\"/><path d=\"M16 12H8\"/><path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\"/>",
+ "fijos":"<path d=\"M11 10v4h4\"/><path d=\"m11 14 1.535-1.605a5 5 0 0 1 8 1.5\"/><path d=\"M16 2v3\"/><path d=\"m21 18-1.535 1.605a5 5 0 0 1-8-1.5\"/><path d=\"M21 22v-4h-4\"/><path d=\"M21 8.517V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.517\"/><path d=\"M3 9h4\"/><path d=\"M8 2v3\"/>",
+ "limites":"<path d=\"m12 14 4-4\"/><path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/>",
+ "resumen":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>",
+ "ing":"<path d=\"M12 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5\"/><path d=\"M18 12h.01\"/><path d=\"M19 22v-6\"/><path d=\"m22 19-3-3-3 3\"/><path d=\"M6 12h.01\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>",
+ "tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>",
+ "mas":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>",
+ "x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>",
+ "izq":"<path d=\"m15 18-6-6 6-6\"/>",
+ "der":"<path d=\"m9 18 6-6-6-6\"/>",
+ "borrar":"<path d=\"M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z\"/><path d=\"m12 9 6 6\"/><path d=\"m18 9-6 6\"/>",
+ "bajar":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>",
+ "subir":"<path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>",
+ "pdf":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 12v6\"/><path d=\"m15 15-3-3-3 3\"/>"};
 const COLS=['#d4571f','#2f8653','#2b6fb5','#c30f6f','#8a5a34','#97700a','#cc3338','#7b4fb0','#12808a','#61707a','#4b5bb8','#557a1f','#9c3d7d','#a34d1c'];
-const svg=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${Object.hasOwn(IC,k)?IC[k]:IC.tag}"/></svg>`,color=k=>{const i=cats().indexOf(k);return COLS[i<0?9:i%COLS.length]},redondo=k=>k?`<span class="ic" style="--c:${color(k)}">${svg(CATS.includes(k)?k:'tag')}</span>`:`<span class="ic" style="--c:#0b6e78">${svg('ing')}</span>`;
+const svg=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${Object.hasOwn(IC,k)?IC[k]:IC.tag}</svg>`,color=k=>{const i=cats().indexOf(k);return COLS[i<0?9:i%COLS.length]},redondo=k=>k?`<span class="ic" style="--c:${color(k)}">${svg(CATS.includes(k)?k:'tag')}</span>`:`<span class="ic" style="--c:#0b6e78">${svg('ing')}</span>`;
+document.querySelectorAll('[data-i]').forEach(e=>{if(e.tagName==='I')e.outerHTML=svg(e.dataset.i)});
 const TABS=[['inicio','Inicio'],['gastos','Gastos'],['fijos','Fijos'],['limites','Límites'],['resumen','Resumen']],TIPOS=[['g','Gasto'],['c','Cuotas'],['f','Fijo'],['i','Ingreso']];
 let fc='',items={},demo=null,tab='inicio',mes=cur(),tipo='g',edit=null,tm;
 
@@ -241,7 +270,7 @@ function render(){
  $('rt').textContent=pas?(sob>=0?`En ${nom(mes)} te sobraron ${fmt(sob)}`:`En ${nom(mes)} gastaste ${fmt(-sob)} de más`):`Así viene ${nom(mes)}`;
  $('rd').textContent=(r.ord[0]?`Donde más gastaste fue en ${r.ord[0][0]}. `:'')+(hay&&pas?`En total, ${fmt(Math.abs(r.total-a.total))} ${r.total>a.total?'más':'menos'} que en ${nom(mv(mes,-1))}.`:'');
  $('r3').innerHTML=tres([['Ingresos',fmt(r.ing)],['Gastos',fmt(r.total)],[sob<0?'Faltó':pas?'Sobró':'Queda',fmt(Math.abs(sob))]]);
- $('rc').innerHTML=r.ord.map(([k,v])=>{const d=v-(a.pc[k]||0);return`<button class="cat" data-c="${esc(k)}"><div><b>${esc(k)}</b><span class="n">${fmt(v)} ›</span></div><div class="soft"><span>${Math.round(v/r.total*100)}% del total</span>${hay?`<span class="n ${d>0?'mal':''}">${d?fmt(Math.abs(d))+(d>0?' más':' menos'):'Igual'}</span>`:''}</div></button>`}).join('')||nada('Sin gastos.');
+ $('rc').innerHTML=r.ord.map(([k,v])=>{const d=v-(a.pc[k]||0);return`<button class="cat" data-c="${esc(k)}"><div><b>${esc(k)}</b><span class="n">${fmt(v)}${svg("der")}</span></div><div class="soft"><span>${Math.round(v/r.total*100)}% del total</span>${hay?`<span class="n ${d>0?'mal':''}">${d?fmt(Math.abs(d))+(d>0?' más':' menos'):'Igual'}</span>`:''}</div></button>`}).join('')||nada('Sin gastos.');
  $('rg').innerHTML=[...r.g].sort((x,y)=>y.m-x.m).slice(0,5).map(x=>it(x,x.c+' · '+x.f.slice(8)+'/'+x.f.slice(5,7))).join('')||nada('Sin gastos diarios.');
  estado();
  const kv=tab+mes+!!demo;if(tab==='inicio'){rodar($('queda'),fmt(r.total));agua.nivel(r.tope?r.total/r.tope:0,q<0)}if(kv!==ultV){ultV=kv;entrar()}}
@@ -265,8 +294,8 @@ function segm(){$('seg').innerHTML=TIPOS.map(([k,v])=>`<button type="button" dat
 function abrir(id,t='g',c=''){const x=id&&D()[id];edit=x?id:null;tipo=x?x.t:t;fija=c;
  $('monto').value=pts(x?.m);$('cat').value=x?.c||c;$('nota').value=x?.n||'';$('ncu').value=x?.q||'';$('kcu').value=x?.t==='c'?ix(cur())-ix(x.d)+1:'';
  $('fecha').max=ymd();$('fecha').value=x?.f||(!x&&mes!==cur()?mes+'-'+p2(diasDe(mes)):'');$('err').textContent='';$('borrar').hidden=!x;segm();$('dlg').showModal();moverSeg(1);subir($('dlg'));$('monto').focus()}
-$('tec').innerHTML=['1','2','3','4','5','6','7','8','9','000','0','⌫'].map(k=>`<button type="button" data-d="${k}" ${k==='⌫'?'aria-label="Borrar número"':''}>${k}</button>`).join('');
-$('tec').onclick=e=>{const k=e.target.dataset.d;if(!k)return;const v=$('monto').value.replace(/\D/g,'');$('monto').value=pts(num((k==='⌫'?v.slice(0,-1):v+k).slice(0,12)));$('err').textContent=''};
+$('tec').innerHTML=['1','2','3','4','5','6','7','8','9','000','0','⌫'].map(k=>`<button type="button" data-d="${k}" ${k==='⌫'?'aria-label="Borrar número"':''}>${k==='⌫'?svg('borrar'):k}</button>`).join('');
+$('tec').onclick=e=>{const k=e.target.closest('[data-d]')?.dataset.d;if(!k)return;const v=$('monto').value.replace(/\D/g,'');$('monto').value=pts(num((k==='⌫'?v.slice(0,-1):v+k).slice(0,12)));$('err').textContent=''};
 $('gcat').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;$('cat').value=b.dataset.g;rapido()?$('form').requestSubmit():pintar()};
 $('form').onsubmit=e=>{e.preventDefault();const m=num($('monto').value),n=$('nota').value.trim(),c=$('cat').value,old=edit&&D()[edit],mal=t=>$('err').textContent=t;
  if(!m){if(rapido())$('cat').value='';return mal('Primero poné el monto.')}if(tipo!=='i'&&!c)return mal('Elegí una categoría.');
@@ -352,7 +381,7 @@ $('i-si').onclick=()=>{const a=rs.R.filter(x=>x.on),u=num($('usd').value);if(a.s
  try{if(u)localStorage.setItem('gastos-usd',u)}catch{}mes=rs.me>cur()?cur():rs.me;tab='resumen';varios(o);$('dimp').close();scrollTo(0,0);toast(`Se cargaron ${a.length} movimientos`,()=>varios(un))};
 
 // Versión: tiene que coincidir con version.json. Si en el servidor hay otra, ofrece actualizar
-const VERSION='4';
+const VERSION='5';
 $('ver-n').textContent='Versión '+VERSION;
 async function hayNueva(){try{const j=await(await fetch('version.json',{cache:'no-store'})).json();$('nueva-v').hidden=!j.version||j.version===VERSION}catch{}}
 $('act').onclick=()=>location.reload();
