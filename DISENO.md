@@ -6,7 +6,8 @@
 - **Color:** los neutros son azules (`--bg`, `--ink`, `--soft`, `--line`, `--card`). `--pri` es para acciones y `--hot` para avisos.
 - **Avisos:** siempre con palabras; el color acompaña.
 - **Sombras:** `--s1` para tarjetas y `--s2` para lo que flota, teñidas de azul.
-- **Vidrio:** tarjetas sin desenfoque, barra con 20 px y ventanas con 32. Si el celular va lento, la clase `liviano` lo saca.
+- **Vidrio:** solo la barra (16 px) y las ventanas (32) desenfocan. Nada desenfoca sobre el agua, porque obliga a recalcularlo en cada cuadro. Si el celular va lento, la clase `liviano` lo saca.
+- **Rendimiento:** animar solo `transform` y `opacity`; los cambios de luz se hacen cruzando dos capas.
 - **Luz:** `--luz` cambia con el estado del mes y `--luz2` con la categoría que más pesa.
 - **Íconos:** Lucide.
 - **Navegación:** barra flotante que se achica al bajar; deslizar cambia de sección; el + apretado abre el menú; el botón Atrás del celular cierra o vuelve.
