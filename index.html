@@ -118,6 +118,9 @@ header,main{position:relative;z-index:1}
   <details class="caja" id="mano"><summary>Control a mitad de mes</summary><p class="soft">Incluye los fijos y las cuotas.</p>
   <div class="f2"><label>Al día<input id="l-d" inputmode="numeric" placeholder="15"></label><label>no más de<input id="l-m" class="plata" inputmode="numeric"></label></div></details>
   <details class="caja"><summary>Atajos</summary><ul id="atajos"><li><b>Mantené apretado el +</b> para dictar, cargar cuotas, un fijo o un ingreso.</li><li><b>Deslizá la pantalla de costado</b> para cambiar de sección.</li><li><b>Deslizá un gasto a la izquierda</b> para borrarlo.</li><li><b>Tocá el título que queda arriba</b> al bajar para volver al principio.</li></ul></details>
+  <!-- PRUEBA: sacar este bloque y su código (buscar PRUEBA) -->
+  <div class="caja" id="cero"><h2>Empezar de cero</h2><p class="soft" id="cero-t">Borra todo lo de este celular. Es para probar la app.</p><div class="btns"><button class="alt" id="cero-b">Borrar todo</button><button id="cero-n" hidden>Cancelar</button></div></div>
+  <!-- FIN PRUEBA -->
   <p class="soft" id="ver-n" style="text-align:center;margin-top:16px"></p>
 </section>
 <section id="v-resumen" hidden><h2 id="rt" style="font-size:31px"></h2><p id="rd"></p><div class="caja" style="padding-top:2px"><div class="tres" id="r3"></div><p class="soft" id="rl"></p></div><div class="caja"><h2>Por categoría</h2><div id="rc"></div></div><div class="caja"><h2>Tus gastos más grandes</h2><div id="rg"></div></div><button class="alt imp" style="width:100%;margin-top:16px"><i data-i="pdf"></i>Cargar resumen de la tarjeta</button></section>
@@ -708,7 +711,7 @@ $('c-f').onsubmit=async e=>{e.preventDefault();const s=$('c-s').value.trim().toU
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='inicio')pedirCot()});
 
 // Versión: tiene que coincidir con version.json. Si en el servidor hay otra, ofrece actualizar
-const VERSION='16';
+const VERSION='17';
 $('ver-n').textContent='Versión '+VERSION;
 async function hayNueva(){try{const j=await(await fetch('version.json',{cache:'no-store'})).json();$('nueva-v').hidden=!j.version||j.version===VERSION}catch{}}
 $('act').onclick=()=>location.reload();
@@ -718,6 +721,15 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)hayNueva()
 function recordar(){let u='',c='';try{u=localStorage.getItem('gastos-copia')||'';c=localStorage.getItem('gastos-luego')||''}catch{}const hace=f=>Math.floor((new Date(ymd())-new Date(f))/864e5),n=Object.keys(items).length-1;
  $('recor').hidden=!!demo||mes!==cur()||n<10||u&&hace(u)<30||c&&hace(c)<7;$('rec-t').textContent=u?`Tu última copia es de hace ${hace(u)} días`:`Tenés ${n} movimientos y ninguna copia`}
 $('rec-si').onclick=()=>$('bk').click();$('rec-no').onclick=()=>{try{localStorage.setItem('gastos-luego',ymd())}catch{}$('recor').hidden=true};
+
+// PRUEBA: botón para empezar de cero. Pide un segundo toque y se puede deshacer
+{const pide=si=>{$('cero-n').hidden=!si;$('cero-b').textContent=si?'Sí, borrar todo':'Borrar todo';$('cero-b').className=si?'main':'alt';$('cero-b').style.background=si?'var(--hot)':'';$('cero-t').textContent=si?`Se borran ${Object.keys(items).length-1} movimientos, tus límites y tus categorías. Si los querés conservar, guardá antes una copia.`:'Borra todo lo de este celular. Es para probar la app.'};let listo=false;
+$('cero-n').onclick=()=>pide(listo=false);
+$('cero-b').onclick=()=>{if(demo)return toast('Estás en el ejemplo.');traer();if(!listo)return pide(listo=true);pide(listo=false);const antes=items,otras={},p0=pago;
+ try{for(const k of Object.keys(localStorage))if(k.startsWith('gastos-')&&k!==K&&k!=='gastos-liviano'){otras[k]=localStorage.getItem(k);localStorage.removeItem(k)}}catch{}
+ const ir=()=>{memo={};local();mes=cur();tab='inicio';fc='';volver=null;render();scrollTo(0,0)};items={};pago='pg';$('alta').reset();$('a-av').textContent='';ir();
+ toast('Borré todo. Empezás de cero',()=>{items=antes;pago=p0;try{for(const k in otras)localStorage.setItem(k,otras[k])}catch{}ir()})}}
+// FIN PRUEBA
 
 // Copia de seguridad
 $('bk').onclick=async()=>{if(demo)return toast('Estás en el ejemplo.');const n='gastos-'+ymd()+'.json',f=new File([JSON.stringify({app:'gastos',v:2,items})],n,{type:'application/json'});
