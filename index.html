@@ -110,13 +110,13 @@ header,main{position:relative;z-index:1}
   <label>Lo que cobrás por mes<input id="l-s" class="plata" inputmode="numeric"></label>
   <label>No quiero gastar más de (todos los meses)<input id="l-h" class="plata" inputmode="numeric" placeholder="Vacío: todo lo que cobrás"></label>
   <label><span id="l-lt"></span><input id="l-l" class="plata" inputmode="numeric"></label></div>
+  <div class="caja"><h2>Límite por categoría</h2><p class="soft">Con límite, te aviso al 80% y cuando te pasás. Si lo dejás vacío, te aviso cuando la categoría llega a un tercio y a la mitad de tu presupuesto. Los fijos y las cuotas no cuentan.</p><div id="llc"></div><button class="ir" id="l-mas" style="margin-top:8px"></button></div>
   <div class="caja"><h2>Tarjeta de crédito</h2><p class="soft">Las compras a crédito suman en el mes en que las pagás. Cuando cargás un resumen, la app corrige estas fechas.</p>
   <div class="f2"><label>Cierra el día<input id="l-c" inputmode="numeric" placeholder="28" maxlength="2"></label><label>Se paga el día<input id="l-v" inputmode="numeric" placeholder="8" maxlength="2"></label></div></div>
   <div class="caja"><h2>Categorías</h2><div id="propias"></div><form id="nueva" class="fila"><input id="ncat" placeholder="Nueva categoría" aria-label="Nueva categoría" maxlength="24"><button class="alt">Agregar</button></form></div>
   <div class="caja"><h2>Copia de seguridad</h2><p class="soft">Tus datos están en este celular. Con una copia los recuperás si lo cambiás o lo perdés.</p><p class="soft" id="guarda"></p><div class="btns"><button class="main" id="bk"><i data-i="bajar"></i>Guardar copia</button><button class="alt" id="rst"><i data-i="subir"></i>Restaurar</button></div><input type="file" id="fbk" accept="application/json,.json" hidden></div>
-  <details class="caja" id="mano"><summary>Ajustar a mano</summary><p class="soft">La app te avisa según lo que solés gastar. Acá podés poner tus propios números.</p><h2 style="margin-top:16px">Control a mitad de mes</h2><p class="soft">Incluye los fijos y las cuotas.</p>
-  <div class="f2"><label>Al día<input id="l-d" inputmode="numeric" placeholder="15"></label><label>no más de<input id="l-m" class="plata" inputmode="numeric"></label></div>
-  <h2 style="margin-top:24px">Límite por categoría</h2><p class="soft">Te avisa al llegar al 80% y cuando te pasás.</p><div id="llc"></div></details>
+  <details class="caja" id="mano"><summary>Control a mitad de mes</summary><p class="soft">Incluye los fijos y las cuotas.</p>
+  <div class="f2"><label>Al día<input id="l-d" inputmode="numeric" placeholder="15"></label><label>no más de<input id="l-m" class="plata" inputmode="numeric"></label></div></details>
   <details class="caja"><summary>Atajos</summary><ul id="atajos"><li><b>Mantené apretado el +</b> para dictar, cargar cuotas, un fijo o un ingreso.</li><li><b>Deslizá la pantalla de costado</b> para cambiar de sección.</li><li><b>Deslizá un gasto a la izquierda</b> para borrarlo.</li><li><b>Tocá el título que queda arriba</b> al bajar para volver al principio.</li></ul></details>
   <p class="soft" id="ver-n" style="text-align:center;margin-top:16px"></p>
 </section>
@@ -323,23 +323,31 @@ function calcular(m){
  const f=de('f').filter(x=>x.d<=m&&(!x.h||x.h>=m)),cu=de('c').map(x=>({...x,k:ix(m)-ix(x.d)+1})).filter(x=>x.k>0&&x.k<=x.q);
  const sum=a=>a.reduce((s,x)=>s+x.m,0),ing=vig(c.s,m)+sum(ex),comp=sum(f)+sum(cu),total=comp+sum(g),tope=c.l[m]||c.lh||ing,us=[...g,...f,...cu].reduce((s,x)=>s+(x.u||0),0);
  const dias=diasDe(m),hoy=m<cur()?dias:+ymd().slice(8),P=c.p&&m===cur()&&c.p.d<dias?c.p:null;
- const pc={};const pg={};[...g,...f,...cu].forEach(x=>{if(x.m)pc[x.c]=(pc[x.c]||0)+x.m});g.forEach(x=>{if(x.m&&x.c!=='Impuestos')pg[x.c]=(pg[x.c]||0)+x.m});
- return{c,m,us,pg,g,ex,f,cu,ing,comp,total,tope,dias,hoy,pc,P,ord:Object.entries(pc).sort((a,b)=>b[1]-a[1])}}
-// Lo que se suele gastar por categoría: promedio de los últimos 3 meses en que hubo gastos de esa categoría
-function habitual(m){const a=[1,2,3].map(k=>calc(mv(m,-k)).pg).filter(p=>Object.keys(p).length),h={};for(const k of cats()){const v=a.filter(p=>p[k]).map(p=>p[k]);if(v.length)h[k]=v.reduce((x,y)=>x+y,0)/v.length}return h}
-// Avisos: los fijos, las cuotas y los impuestos no cuentan por categoría, porque no se pueden aflojar
-function avisos(r){const a=[],T=r.tope,ord=Object.entries(r.pg).sort((x,y)=>y[1]-x[1]),mas=ord[0]?` Gastaste más en ${ord[0][0]}.`:'',q=T-r.total,h=habitual(r.m);if(!T)return a;
+ const pc={},pg={},pt={};[...g,...f,...cu].forEach(x=>{if(x.m)pc[x.c]=(pc[x.c]||0)+x.m});g.forEach(x=>{if(x.m){pt[x.c]=(pt[x.c]||0)+x.m;if(x.c!=='Impuestos')pg[x.c]=pt[x.c]}});
+ return{c,m,us,pg,pt,g,ex,f,cu,ing,comp,total,tope,dias,hoy,pc,P,ord:Object.entries(pc).sort((a,b)=>b[1]-a[1])}}
+// Avisos por categoría: con límite puesto a mano, al 80% y al pasarlo; sin límite, al llegar a un tercio y a la mitad del presupuesto.
+// Los fijos y las cuotas no cuentan, porque no se pueden aflojar. Los impuestos, solo si tienen límite propio
+function avisos(r){const a=[],T=r.tope,ord=Object.entries(r.pg).sort((x,y)=>y[1]-x[1]),mas=ord[0]?` Gastaste más en ${ord[0][0]}.`:'',q=T-r.total;if(!T)return a;
  if(q<0)a.push({id:'t100',t:`Te pasaste del límite por ${fmt(-q)}.${mas}`});else if(r.total>=T*.9)a.push({id:'t90',t:`Te quedan ${fmt(q)} para el límite.${mas}`});else if(r.total>=T*.8)a.push({id:'t80',t:`Ya usaste el ${Math.floor(r.total/T*100)}% del límite.${mas}`});
  if(r.P&&r.hoy<=r.P.d&&r.total>r.P.m)a.push({id:'p',t:`Ya pasaste los ${fmt(r.P.m)} que pusiste para el día ${r.P.d}.`});
- for(const[k,v]of ord){const l=r.c.lc[k],s=h[k]>=T*.05?h[k]:0;
-  if(v>=T*.5)a.push({id:k+'50',k,c:'Aflojá: es la mitad de tu límite',t:`Aflojá con ${k}: gastaste ahí la mitad de tu límite.`});
-  else if(l?v>=l:s?v>s&&v>=T*.1:v>=T*.3)a.push({id:k+'30',k,c:l?`Pasaste los ${fmt(l)} que pusiste`:s?`Pasaste los ${fmt(s)} que solés gastar`:`Es el ${Math.floor(v/T*100)}% de tu límite`,t:`En ${k} llevás ${fmt(v)}${l?` y pusiste ${fmt(l)}`:s?` y solés gastar ${fmt(s)}`:`, el ${Math.floor(v/T*100)}% de tu límite`}.`})}
+ for(const[k,v]of Object.entries(r.pt).sort((x,y)=>y[1]-x[1])){const l=r.c.lc[k];
+  if(l){if(v>l)a.push({id:k+'100',k,c:`Pasaste tu límite de ${fmt(l)}`,t:`Te pasaste en ${k}: llevás ${fmt(v)} y tu límite es ${fmt(l)}.`});
+   else if(v>=l*.8)a.push({id:k+'80',k,c:v<l?`Te quedan ${fmt(l-v)} de ${fmt(l)}`:`Llegaste a tu límite de ${fmt(l)}`,t:v<l?`En ${k} te quedan ${fmt(l-v)} de los ${fmt(l)} que pusiste.`:`En ${k} llegaste a tu límite de ${fmt(l)}.`})}
+  else if(k==='Impuestos')continue;
+  else if(v*2>=T)a.push({id:k+'50',k,c:'Ya es la mitad de tu presupuesto',t:`Aflojá con ${k}: ya gastaste ahí la mitad de tu presupuesto.`});
+  else if(v*3>=T)a.push({id:k+'33',k,c:'Ya es un tercio de tu presupuesto',t:`En ${k} ya gastaste un tercio de tu presupuesto.`})}
  return a}
 const LINDO=[[/^escapegames\w*/i,'Escape Games'],[/^laparfumerie\w*/i,'La Parfumerie'],[/^electronica\w{0,3}$/i,'Electrónica'],[/^repuestos\w*/i,'Repuestos'],[/^apple\.com.*/i,'Apple'],[/^metasargentin\w*/i,'Metas Argentina'],[/^pedidosya\b/i,'PedidosYa'],[/^dia tienda.*/i,'Día'],[/^autopistas? del? .*/i,'Autopista'],[/^est de servicio.*/i,'Estación de servicio'],[/^playstation.*/i,'PlayStation'],[/^steamgames\S*/i,'Steam'],[/^mc ?donald\S*/i,"McDonald's"],[/^san cristobal.*/i,'San Cristóbal']];
 const lindo=n=>{let t=n||'';for(const[e,v]of LINDO)if(e.test(t)){t=t.replace(e,v);break}return t.replace(/(\s+\p{L})+$/u,'').trim()||n},nomb=x=>x.id&&/^(r|q)\d{4}-/.test(x.id)?lindo(x.n):x.n;
 const it=(x,sub)=>`<button class="it" data-e="${esc(x.id)}">${redondo(x.t==='i'?'':x.c)}<span><b>${esc(nomb(x)||x.c||'Ingreso')}</b><small>${esc(sub)}</small></span><b class="n ${x.t==='i'?'ent':''}">${x.t==='i'?'+':''}${val(x)}</b></button>`;
 const nada=t=>`<p class="soft">${t}</p>`,tres=a=>a.map(([k,v])=>`<div><span>${k}</span><b class="n">${v}</b></div>`).join('');
 
+// Si las filas no cambian, solo se actualizan los números: así no se pierde el campo que se está por tocar
+let limTodas=false;
+function pintaLim(r){const l=r.c.lc,o=porUso(),ks=limTodas?o:o.filter((k,i)=>i<5||l[k]),f=JSON.stringify(ks),b=$('llc'),nota=k=>r.pt[k]?`Llevás ${fmt(r.pt[k])}`:'';
+ if(b.dataset.f!==f){b.dataset.f=f;b.innerHTML=ks.map((k,i)=>`<label class="fila"><span>${redondo(k)}<span>${esc(k)}<small style="display:block;font-weight:500;font-size:13px;line-height:1.2"></small></span></span><input class="plata" id="lim${i}" data-l="${esc(k)}" inputmode="numeric" placeholder="Sin límite"></label>`).join('')}
+ b.querySelectorAll('input').forEach(e=>{const k=e.dataset.l,s=e.parentNode.querySelector('small');s.textContent=nota(k);s.className=l[k]&&r.pt[k]>l[k]?'mal':'soft';if(e!==document.activeElement||!l[k])e.value=pts(l[k])});
+ $('l-mas').hidden=limTodas||ks.length===o.length;$('l-mas').textContent='Ver todas las categorías'}
 function render(){memo={};
  const r=calc(mes),listo=Object.keys(cfg().s).length>0;
  $('demo').hidden=!demo;$('v-alta').hidden=listo;$('nav').hidden=$('navmes').hidden=!listo;$('fab').classList.add('ancho');
@@ -367,7 +375,7 @@ function render(){memo={};
   <p style="font-size:16px;margin-top:8px">${fut?'Ya van':'Se te fueron'} <b class="n">${fmt(v)}</b>${nm?`, sobre todo en <b>${esc(gs[0].n)}</b>`:''}. ${aviso(k)}</p>
   <div class="caja" style="padding-block:4px">${gs.slice(0,4).map(x=>`<div class="fr"><b>${esc(x.n)}${x.q>1?`<small>${x.q} veces</small>`:''}</b><span class="n">${fmt(x.m)}</span><div class="bar" style="--c:${color(k)}"><i style="width:${x.m/gs[0].m*100}%"></i></div></div>`).join('')}</div>
   <button data-c="${esc(k)}" class="ir" style="margin-top:8px">Ver todo lo de ${esc(k)}${svg('der')}</button>`
-  +(ov.length>1?`<h2 style="margin-top:32px">Después, en</h2>${ov.slice(1,4).map(([k,v])=>`<button class="it" data-c="${esc(k)}">${redondo(k)}<span><b>${esc(k)}</b>${aviso(k)?`<small>${aviso(k)}</small>`:''}</span><b class="n">${fmt(v)}</b></button>`).join('')}`:'')}
+  +(ov.length>1?`<h2 style="margin-top:32px">Después, en</h2>${ov.filter(([k],i)=>i&&(i<4||aviso(k))).map(([k,v])=>`<button class="it" data-c="${esc(k)}">${redondo(k)}<span><b>${esc(k)}</b>${aviso(k)?`<small>${aviso(k)}</small>`:''}</span><b class="n">${fmt(v)}</b></button>`).join('')}`:'')}
  if(tab==='gastos')lista(r);
  if(tab==='fijos'){$('lf').innerHTML=r.f.map(x=>it(x,x.c)).join('')||nada('Alquiler, internet, gimnasio: cargalos una vez y se descuentan todos los meses.');
  $('lc').innerHTML=r.cu.map(x=>it(x,`${x.c} · cuota ${x.k} de ${x.q}`)).join('')||nada('No tenés cuotas este mes.');
@@ -375,7 +383,7 @@ function render(){memo={};
  $('mas').setAttribute('aria-label',tab==='fijos'?'Agregar gasto fijo':'Anotar gasto');
  if(tab==='limites'&&(!$('v-limites').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')){
   $('l-s').value=pts(vig(r.c.s,mes));$('l-h').value=pts(r.c.lh);$('l-lt').textContent=`Solo en ${nom(mes)}`;$('l-l').value=pts(r.c.l[mes]);$('l-l').placeholder=r.c.lh?'Igual que siempre: '+pts(r.c.lh):'Igual que siempre';$('l-c').value=r.c.tar?.c||'';$('l-v').value=r.c.tar?.v||'';$('l-d').value=r.c.p?.d||'';$('l-m').value=pts(r.c.p?.m);
-  pintaPropias();$('llc').innerHTML=cats().map((k,i)=>`<label class="fila"><span>${redondo(k)}<span>${esc(k)}${r.pc[k]?`<small class="soft" style="display:block;font-weight:500;font-size:13px;line-height:1.2">Llevás ${fmt(r.pc[k])}</small>`:''}</span></span><input class="plata" id="lim${i}" data-l="${esc(k)}" inputmode="numeric" placeholder="Automático" value="${pts(r.c.lc[k])}"></label>`).join('')}
+  pintaPropias();pintaLim(r)}
  if(tab==='resumen'){const a=calc(mv(mes,-1)),hay=a.g.some(x=>+x.f.slice(8)<16)&&vig(r.c.s,mv(mes,-1))>0,sob=r.ing-r.total;
  $('rt').textContent=pas?(sob>=0?`En ${nom(mes)} te sobraron ${fmt(sob)}`:`En ${nom(mes)} gastaste ${fmt(-sob)} de más`):`Así viene ${nom(mes)}`;
  $('rd').textContent=(r.ord[0]?`Donde más gastaste fue en ${r.ord[0][0]}. `:'')+(hay&&pas?`En total, ${fmt(Math.abs(r.total-a.total))} ${r.total>a.total?'más':'menos'} que en ${nom(mv(mes,-1))}.`:'');
@@ -488,6 +496,7 @@ addEventListener('pointerup',soltar);addEventListener('pointercancel',soltar);
 
 document.querySelector('main').addEventListener('click',e=>{if(fre)return;const b=e.target.closest('[data-e],button[data-c],[data-m],[data-a]');if(!b)return;if(b.dataset.a)return b.dataset.a==='pdf'?cargarPdf():abrir();if(b.dataset.m){mes=b.dataset.m;render();scrollTo(0,0);return}if(b.dataset.e)abrir(b.dataset.e);else{if(tab!=='gastos')volver={tab,mes,y:scrollY};dirX=1;fc=b.dataset.c;$('busca').value='';tab='gastos';render();scrollTo(0,0)}});
 document.addEventListener('input',e=>{if(e.target.classList.contains('plata'))e.target.value=pts(num(e.target.value))});
+$('l-mas').onclick=()=>{limTodas=true;pintaLim(calc(mes))};
 $('v-limites').addEventListener('change',e=>{const c=cfg(),i=e.target.id,n=num(e.target.value);
  if(i==='l-s'){if(n)setCfg({s:{...c.s,[mes]:n}})}else if(i==='l-l'){const l={...c.l};n&&n!==c.lh?l[mes]=n:delete l[mes];setCfg({l})}
  else if(i==='l-h'){// los meses ya pasados se quedan con el límite que tenían
@@ -664,7 +673,7 @@ $('c-f').onsubmit=async e=>{e.preventDefault();const s=$('c-s').value.trim().toU
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='inicio')pedirCot()});
 
 // Versión: tiene que coincidir con version.json. Si en el servidor hay otra, ofrece actualizar
-const VERSION='13';
+const VERSION='14';
 $('ver-n').textContent='Versión '+VERSION;
 async function hayNueva(){try{const j=await(await fetch('version.json',{cache:'no-store'})).json();$('nueva-v').hidden=!j.version||j.version===VERSION}catch{}}
 $('act').onclick=()=>location.reload();

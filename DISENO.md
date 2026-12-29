@@ -11,6 +11,7 @@
 - **Luz:** `--luz` cambia con el estado del mes y `--luz2` con la categoría que más pesa.
 - **Íconos:** Lucide.
 - **Navegación:** cuatro secciones y el + en el centro de la barra; Ajustes se abre con el engranaje. Nada flota sobre los montos. La barra se achica al bajar; deslizar cambia de sección; el + apretado abre el menú; el botón Atrás del celular cierra o vuelve.
+- **Límite por categoría:** se pone a mano y avisa al 80% y al pasarlo. Sin límite, avisa al tercio y a la mitad del presupuesto. Nunca se compara con meses anteriores.
 - **Límite pasado:** naranja hasta 10% de más, rojo hasta 40% y bordó después, siempre con el porcentaje escrito.
 - **Textos:** voseo, datos concretos, botones de una línea.
 
