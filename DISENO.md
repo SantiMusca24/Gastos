@@ -16,3 +16,6 @@
 - **Textos:** voseo, datos concretos, botones de una línea.
 
 Al subir un cambio hay que aumentar la versión en `index.html`, `version.json` y `sw.js`.
+- **Meses que vienen:** Inicio muestra el próximo y, si ya hay compras que caen más adelante, también esos.
+- **Lo que no se guardó:** si la app se cierra a mitad de carga, se retoma ese mismo día. Todo cambio y todo borrado se puede deshacer.
+- **Fijos:** cuando un dato no los cuenta, se dice.
