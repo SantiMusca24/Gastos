@@ -21,7 +21,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}body{user-select:no
 h1,h2,p{margin:0}h2{font-size:20px;line-height:1.2;font-weight:750;margin:26px 0 8px}
 .w{padding-inline:16px}.soft{color:var(--soft);font-size:15px}
 button,input{font:inherit;color:inherit;min-height:46px;border-radius:12px}
-button{border:0;background:none;cursor:pointer;padding:0 14px;touch-action:manipulation}button{transition:scale .18s}button:active{scale:.95}
+button{border:0;background:none;cursor:pointer;padding:0 14px;touch-action:manipulation}button{transition:scale .18s}.main:disabled{opacity:.35}button:active{scale:.95}
 :focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 input{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}input{width:100%;border:1.5px solid var(--line);background:var(--bg);padding:6px 12px}
 label{display:block;font-weight:600;font-size:15px;margin-top:12px}label input{margin-top:4px;font-weight:400}
@@ -150,7 +150,7 @@ textarea{width:100%;font:inherit;font-size:19px;color:inherit;background:var(--c
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const fmt=n=>(n<0?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString('es-AR'),num=s=>+String(s).split(',')[0].replace(/\D/g,'')||0,pts=n=>n?Math.round(n).toLocaleString('es-AR'):'';
+const fmt=n=>(n<0?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString('es-AR'),num=s=>+String(s).replace(/,(?=\d{3}(\D|$))/g,'').split(',')[0].replace(/\D/g,'')||0,pts=n=>n?Math.round(n).toLocaleString('es-AR'):'';
 const fmtU=n=>'US$ '+n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}),val=x=>x.u?fmtU(x.u):fmt(x.m);
 const p2=n=>String(n).padStart(2,'0'),ymd=()=>{const d=new Date;return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())},cur=()=>ymd().slice(0,7);
 const ix=m=>+m.slice(0,4)*12+ +m.slice(5)-1,mv=(m,k)=>{const i=ix(m)+k;return Math.floor(i/12)+'-'+p2(i%12+1)},diasDe=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate();
@@ -447,7 +447,7 @@ $('i-si').onclick=()=>{const a=rs.R.filter(x=>x.on);
 const SIN=[['Auto',/\b(auto|nafta|combustible|gasoil|peajes?|mecanico|estacionamiento|cochera|lavadero|patente|seguro)\b/],['Supermercado',/\b(super|supermercado|verduleria|carniceria|chino|almacen|mercado)\b/],['Comida',/\b(comida|comer|almuerzo|cena|desayuno|merienda|cafe|helado|pizza|hamburguesas?|empanadas?|sushi|delivery|pedidos ?ya|rappi|kiosco|panaderia)\b/],['Transporte',/\b(transporte|taxi|remis|colectivo|bondi|subte|tren|uber|cabify|didi|sube)\b/],['Salidas',/\b(salidas?|bar|boliche|cine|recital|cervezas?|birras?|asado|entradas?|teatro)\b/],['Casa',/\b(casa|ferreteria|muebles?|alquiler|expensas)\b/],['Servicios',/\b(luz|gas|agua|internet|telefono|servicios?|wifi)\b/],['Salud',/\b(salud|farmacia|medico|remedios?|gimnasio|gym|dentista|psicologo)\b/],['Ropa',/\b(ropa|zapatillas?|remeras?|pantalon|campera|zapatos?|buzo)\b/],['Suscripciones',/\b(suscripcion|suscripciones|netflix|spotify|youtube|disney|claude)\b/],['Juegos',/\b(juegos?|steam|play ?station|play|riot|xbox)\b/],['Impuestos',/\b(impuestos?|afip|arca|monotributo)\b/],['Compras',/\b(compras|regalos?|mercado libre|celular|auriculares)\b/]];
 const llano=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const NUM={un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiun:21,veintiuno:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,quinientos:500,seiscientos:600,setecientos:700,ochocientos:800,novecientos:900},MUL={mil:1e3,luca:1e3,lucas:1e3,millon:1e6,millones:1e6,palo:1e6,palos:1e6};
-const cifra=w=>{w=w.replace(/^\$/,'');if(/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(w))return+w.replace(/\./g,'').replace(',','.');if(/^\d+([.,]\d{1,2})?$/.test(w))return+w.replace(',','.');return null};
+const cifra=w=>{w=w.replace(/^\$/,'');if(/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(w))return+w.replace(/,/g,'');if(/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(w))return+w.replace(/\./g,'').replace(',','.');if(/^\d+([.,]\d{1,2})?$/.test(w))return+w.replace(',','.');return null};
 // Cambia los números escritos con palabras o cifras por una marca «n»
 function marcar(t){const W=t.replace(/([a-z])\$/g,'$1 $').replace(/(\d)(mil|lucas?|k)\b/g,'$1 $2').replace(/\bk\b/g,'mil').split(/\s+/).filter(Boolean),o=[];
  for(let i=0;i<W.length;){let tot=0,c=0,hay=false,j=i,ant='';
@@ -514,7 +514,7 @@ $('v-ok').onclick=()=>{if(vl.some(x=>!x.v)){$('v-e').textContent='Falta un monto
  const l=vl.filter(x=>!x.q).at(-1);if(l){pago=l.p;recuerda(pago)}const antes=foto(mesesDe(vs));varios(o);$('dvoz').close();contar(vs,antes,()=>varios(un))};
 
 // Versión: tiene que coincidir con version.json. Si en el servidor hay otra, ofrece actualizar
-const VERSION='6';
+const VERSION='7';
 $('ver-n').textContent='Versión '+VERSION;
 async function hayNueva(){try{const j=await(await fetch('version.json',{cache:'no-store'})).json();$('nueva-v').hidden=!j.version||j.version===VERSION}catch{}}
 $('act').onclick=()=>location.reload();
