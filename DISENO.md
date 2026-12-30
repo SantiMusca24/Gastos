@@ -21,3 +21,4 @@ Al subir un cambio hay que aumentar la versión en `index.html`, `version.json` 
 - **Fijos:** cuando un dato no los cuenta, se dice.
 - **Reparto del mes:** la torta va en Inicio, debajo de la categoría principal y nunca arriba. Suma lo mismo que el total, con los fijos como una porción aparte, y cada porción tiene nombre, monto y porcentaje al lado.
 - **Teclado:** nunca dos a la vez. Los números se escriben con el de la app en el recuadro marcado; para un nombre, el de la app se esconde.
+- **Dictado:** la pestaña desde la que se dicta decide el tipo (gasto, cuotas, fijo o ingreso) y siempre se muestra lo entendido, editable, antes de guardar.
