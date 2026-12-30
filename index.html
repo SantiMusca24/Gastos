@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Bloqueo: solo corre el código propio y solo se conecta con las cotizaciones. La huella la calcula publicar.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gM8b6y4jrv3e5GkUmMSWfz4004idjH6IBiZJCaqxSmg='; worker-src 'self'; connect-src 'self' https://dolarapi.com https://data912.com; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-I+pt4UjJJ+q0CDvJIyWbEvCoDUOEPL8On0bmCLK4B14='; worker-src 'self'; connect-src 'self' https://dolarapi.com https://data912.com; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'">
 <title>Control de gastos</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="description" content="Anotá lo que gastás y mirá cuánto te queda en el mes.">
@@ -815,7 +815,7 @@ $('c-f').onsubmit=async e=>{e.preventDefault();const s=$('c-s').value.trim().toU
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='inicio')pedirCot()});
 
 // Versión: tiene que coincidir con version.json. Si en el servidor hay otra, ofrece actualizar
-const VERSION='24';
+const VERSION='25';
 $('ver-n').textContent='Versión '+VERSION;
 async function hayNueva(){try{const j=await(await fetch('version.json',{cache:'no-store'})).json();$('nueva-v').hidden=!j.version||j.version===VERSION}catch{}}
 $('act').onclick=()=>location.reload();
@@ -870,7 +870,8 @@ function pantalla(p,err=''){paso=p;pin='';const k=llave(),T={abrir:['Gastos est�
  $('ca-o').textContent={abrir:'Olvidé el PIN',confirma:'Cancelar',nuevo:'Cancelar',repite:'Cancelar',huella:'Ahora no',olvido:'Volver'}[p];$('ca-b')?.remove();if(p==='olvido'){const b=document.createElement('button');b.id='ca-b';b.className='main';b.style.background='var(--hot)';b.textContent='Borrar todo y empezar de cero';let l=false;b.onclick=()=>{if(!l){l=true;b.textContent='Sí, borrar todo';$('ca-e').textContent=`Se van a perder ${Math.max(0,Object.keys(items).length-1)} movimientos.`;return}
   items={};try{for(const k of Object.keys(localStorage))if(k.startsWith('gastos-')&&k!==K&&k!=='gastos-liviano')localStorage.removeItem(k)}catch{}demo=null;memo={};local();mes=cur();tab='inicio';fc='';volver=null;abrirApp();render()};$('ca-o').before(b)}
  puntos();if(!$('candado').open)$('candado').showModal()}
-function cerrarApp(){if(!llave()||cerrado)return;cerrado=true;document.body.classList.add('cerrado');pantalla('abrir')}
+const PASE='gastos-pase',daPase=()=>{try{cerrado||!llave()?sessionStorage.removeItem(PASE):sessionStorage.setItem(PASE,Date.now())}catch{}},conPase=()=>{try{const d=Date.now()-(+sessionStorage.getItem(PASE)||0);sessionStorage.removeItem(PASE);return d>=0&&d<6e4}catch{return false}};
+function cerrarApp(){if(!llave()||cerrado)return;cerrado=true;daPase();document.body.classList.add('cerrado');pantalla('abrir')}
 function abrirApp(){cerrado=false;paso='';document.body.classList.remove('cerrado');$('candado').close()}
 function sale(){paso='';alAbrir=null;$('candado').close()}
 async function conHuella(){const k=llave();if(!k?.id||pidiendoH)return;pidiendoH=true;let si=false;try{si=await pideHuella(k.id)}catch{}pidiendoH=false;if(!si||paso!=='abrir'&&paso!=='confirma'){if(paso)$('ca-e').textContent='No se pudo con la huella. Probá otra vez o usá el PIN.';return}entro()}
@@ -891,8 +892,10 @@ $('ll-si').onclick=()=>demo?toast('Estás en el ejemplo.'):pantalla('nuevo');$('
 $('ll-no').onclick=()=>{alAbrir=()=>{ponLlave(null);pintaLlave();toast('Bloqueo desactivado')};pantalla('confirma');conHuella()};
 // Si otra ventana de la app se abre mientras está bloqueada, el bloqueo vuelve a quedar arriba
 document.querySelectorAll('dialog:not(#candado)').forEach(d=>new MutationObserver(()=>{if(cerrado&&d.open)$('candado').close()}).observe(d,{attributes:true,attributeFilter:['open']}));
-document.addEventListener('visibilitychange',()=>{if(document.hidden){salio=Date.now();if(llave()&&!pidiendoH)document.body.classList.add('cerrado')}else if(!cerrado){document.body.classList.remove('cerrado');if(llave()&&salio&&Date.now()-salio>6e4&&!pidiendoH){cerrarApp();conHuella()}}});
-if(llave()){cerrarApp();conHuella()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){salio=Date.now();daPase();if(llave()&&!pidiendoH)document.body.classList.add('cerrado')}else if(!cerrado){document.body.classList.remove('cerrado');if(llave()&&salio&&Date.now()-salio>6e4&&!pidiendoH){cerrarApp();conHuella()}}});
+// Recargar la página estando adentro no vuelve a pedir la huella. El pase vive en esta ventana, dura un minuto y se pierde al cerrar la app
+if(llave()&&!conPase()){cerrarApp();conHuella()}
+addEventListener('pagehide',daPase);
 render();
 }
 </script>
