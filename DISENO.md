@@ -23,3 +23,4 @@ Al subir un cambio hay que aumentar la versión en `index.html`, `version.json` 
 - **Teclado:** nunca dos a la vez. Los números se escriben con el de la app en el recuadro marcado; para un nombre, el de la app se esconde.
 - **Dictado:** la pestaña desde la que se dicta decide el tipo (gasto, cuotas, fijo o ingreso) y siempre se muestra lo entendido, editable, antes de guardar.
 - **Capturas de Mercado Pago:** se leen en el celular, nunca se mandan afuera. Los gastos vienen marcados; la plata que entró, no. Lo repetido no se carga dos veces.
+- **Seguridad:** la app solo corre su propio código y solo se conecta con las cotizaciones. Cada versión se prepara con `python3 publicar.py N`; si se cambia el código sin eso, no abre. Lo que viene de un archivo se valida campo por campo.

@@ -2,6 +2,8 @@
 <html lang="es-AR">
 <head>
 <meta charset="utf-8">
+<!-- Bloqueo: solo corre el código propio y solo se conecta con las cotizaciones. La huella la calcula publicar.py -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-82xAZpAURaaVudAXUpQoPkTW0f+tuuQIelNnk7ybAVc='; worker-src 'self'; connect-src 'self' https://dolarapi.com https://data912.com; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'">
 <title>Control de gastos</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="description" content="Anotá lo que gastás y mirá cuánto te queda en el mes.">
@@ -222,7 +224,7 @@ textarea{width:100%;font:inherit;font-size:20px;color:inherit;background:var(--c
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const fmt=n=>(n<0?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString('es-AR'),num=s=>+String(s).replace(/,(?=\d{3}(\D|$))/g,'').split(',')[0].replace(/\D/g,'')||0,pts=n=>n?Math.round(n).toLocaleString('es-AR'):'';
-const fmtU=n=>'US$ '+n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}),val=x=>x.u?fmtU(x.u):fmt(x.m);
+const fmtU=n=>'US$ '+(+n||0).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}),val=x=>x.u?fmtU(x.u):fmt(x.m);
 const p2=n=>String(n).padStart(2,'0'),ymd=()=>{const d=new Date;return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())},cur=()=>ymd().slice(0,7);
 const ix=m=>+m.slice(0,4)*12+ +m.slice(5)-1,mv=(m,k)=>{const i=ix(m)+k;return Math.floor(i/12)+'-'+p2(i%12+1)},diasDe=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate();
 const MES='enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' '),nom=m=>MES[+m.slice(5)-1];
@@ -358,7 +360,7 @@ function avisos(r){const a=[],T=r.tope,ord=Object.entries(r.pg).sort((x,y)=>y[1]
   else if(v*2>=T)a.push({id:k+'50',k,c:'Ya es la mitad de tu presupuesto',t:`Aflojá con ${k}: ya gastaste ahí la mitad de tu presupuesto.`});
   else if(v*3>=T)a.push({id:k+'33',k,c:'Ya es un tercio de tu presupuesto',t:`En ${k} ya gastaste un tercio de tu presupuesto.`})}
  return a}
-const LINDO=[[/^escapegames\w*/i,'Escape Games'],[/^laparfumerie\w*/i,'La Parfumerie'],[/^electronica\w{0,3}$/i,'Electrónica'],[/^repuestos\w*/i,'Repuestos'],[/^apple\.com.*/i,'Apple'],[/^metasargentin\w*/i,'Metas Argentina'],[/^pedidosya\b/i,'PedidosYa'],[/^dia tienda.*/i,'Día'],[/^autopistas? del? .*/i,'Autopista'],[/^est de servicio.*/i,'Estación de servicio'],[/^playstation.*/i,'PlayStation'],[/^steamgames\S*/i,'Steam'],[/^mc ?donald\S*/i,"McDonald's"],[/^san cristobal.*/i,'San Cristóbal']];
+const LINDO=[[/^electronica\w{0,3}$/i,'Electrónica'],[/^repuestos\w*/i,'Repuestos'],[/^apple\.com.*/i,'Apple'],[/^pedidosya\b/i,'PedidosYa'],[/^rappi\w*/i,'Rappi'],[/^dia tienda.*/i,'Día'],[/^carrefour.*/i,'Carrefour'],[/^coto\b.*/i,'Coto'],[/^autopistas? del? .*/i,'Autopista'],[/^est de servicio.*/i,'Estación de servicio'],[/^playstation.*/i,'PlayStation'],[/^steamgames\S*/i,'Steam'],[/^netflix\S*/i,'Netflix'],[/^mc ?donald\S*/i,"McDonald's"]];
 const lindo=n=>{let t=n||'';for(const[e,v]of LINDO)if(e.test(t)){t=t.replace(e,v);break}return t.replace(/(\s+\p{L})+$/u,'').trim()||n},nomb=x=>x.id&&/^(r|q)\d{4}-/.test(x.id)?lindo(x.n):x.n;
 const it=(x,sub)=>`<button class="it" data-e="${esc(x.id)}">${redondo(x.t==='i'?'':x.c)}<span><b>${esc(nomb(x)||x.c||'Ingreso')}</b><small>${esc(sub)}</small></span><b class="n ${x.t==='i'?'ent':''}">${x.t==='i'?'+':''}${val(x)}</b></button>`;
 const nada=t=>`<p class="soft">${t}</p>`,tres=a=>a.map(([k,v])=>`<div><span>${k}</span><b class="n">${v}</b></div>`).join('');
@@ -431,7 +433,7 @@ function lista(r){const b=plano($('busca').value.trim()),bn=/^(us)?[$\d.,\s]+$/.
  [...r.g,...r.ex].filter(x=>(!fc||x.c===fc)&&va(x)).forEach(x=>(o[x.f]??=[]).push(x));
  $('lista').innerHTML=(ot.length?`<div class="diah"><span>Fijos y cuotas</span><span class="n">${fmt(ot.reduce((s,x)=>s+x.m,0))}</span></div><div class="caja" style="padding-block:4px">${ot.map(x=>it(x,x.t==='c'?`Cuota ${x.k} de ${x.q}`:'Fijo')).join('')}</div>`:'')+(Object.keys(o).sort().reverse().map(f=>{const g=o[f].filter(x=>x.t==='g').reduce((s,x)=>s+x.m,0);return`<div class="diah"><span>${dia(f)}${f.slice(0,7)!==mes?`<small> · se cobra en ${nom(mes)}</small>`:''}</span><span class="n">${g?fmt(g):''}</span></div><div class="caja" style="padding-block:4px">${o[f].map(x=>it(x,(x.n&&x.c||(x.t==='i'?'Ingreso':'Gasto'))+(x.cr?' · crédito':''))).join('')}</div>`}).join('')||(ot.length?'':`<p class="soft" style="margin-top:16px">${b?`No encontré “${esc($('busca').value.trim())}” en ${nom(mes)}.`:fc?`No hay gastos de ${esc(fc)} en ${nom(mes)}.`:'Todavía no anotaste nada este mes.'}</p>`))+(lu=>lu.length?`<button class="alt" data-m="${mesDe(lu[0])}" style="width:100%;margin-top:16px;padding-block:8px">${lu.length===1?'1 compra se cobra':`${lu.length} compras se cobran`} en ${nom(mesDe(lu[0]))}</button>`:'')(b?[]:Object.values(D()).filter(x=>x.t==='g'&&x.cr&&x.f.slice(0,7)===mes&&mesDe(x)>mes&&(!fc||x.c===fc)))+(r.g.length&&!b?'<p class="soft" style="text-align:center;margin-top:16px">Deslizá un gasto a la izquierda para borrarlo.</p>':'')}
 // Junta gastos parecidos para explicar en qué se fue la plata
-const GR=[['San Cristóbal',/SAN CRISTOBAL/],['Nafta',/AXION|COMBUSTIBLE|\bYPF\b|SHELL|PUMA|EST DE SERVICIO|NAFTA/],['Peajes',/AUTOPISTA|AUBASA|PEAJE/],['PedidosYa',/PEDIDOSYA/],['Uber',/UBER|\bUBR\b/],['Día',/^DIA TIENDA/],['PlayStation',/PLAYSTATION/],['Steam',/STEAM/],['Mercado Libre',/MERCADOLIBRE/],['YouTube',/YOUTUBE/]];
+const GR=[['Seguro',/SEGURO|SAN CRISTOBAL|SANCOR SEG|LA CAJA|FEDERACION PATRONAL|RIVADAVIA|ALLIANZ|ZURICH|MAPFRE/],['Nafta',/AXION|COMBUSTIBLE|\bYPF\b|SHELL|PUMA|EST DE SERVICIO|NAFTA/],['Peajes',/AUTOPISTA|AUBASA|PEAJE/],['PedidosYa',/PEDIDOSYA/],['Uber',/UBER|\bUBR\b/],['Día',/^DIA TIENDA/],['PlayStation',/PLAYSTATION/],['Steam',/STEAM/],['Mercado Libre',/MERCADOLIBRE/],['YouTube',/YOUTUBE/]];
 const grupo=x=>{const n=(x.n||'').trim();return n?(GR.find(([,e])=>e.test(n.toUpperCase()))||[nomb(x)])[0]:x.f?dia(x.f):'Sin detalle'};
 
 function toast(t,un){$('tt').textContent=t;$('undo').hidden=!un;$('undo').onclick=()=>{un();$('toast').hidden=true};$('toast').hidden=false;if(!quieto)G.fromTo('#toast',{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:'back.out(1.6)',overwrite:true});clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,t.length>40?10000:6000)}
@@ -574,7 +576,7 @@ function ejemplo(){const c=cur(),a=mv(c,-1),o={cfg:{t:'cfg',s:{[a]:1500000},l:{}
 $('ver').onclick=()=>{demo=ejemplo();mes=cur();tab='inicio';render();scrollTo(0,0)};$('salir').onclick=()=>{demo=null;mes=cur();tab='inicio';render();scrollTo(0,0)};
 
 // Resumen de la tarjeta: el PDF se lee en el dispositivo; se guarda solo fecha, comercio, categoría y monto
-const REG=[['Juegos',/RIOT|STEAM|PLAYSTATION|PC GAM|XBOX|NINTENDO|EPIC ?GAMES/],['Suscripciones',/SPOTIFY|YOUTUBE|ANTHROPIC|OPENAI|APPLE\.COM|NETFLIX|DISNEY|HBO|GOOGLE/],['Transporte',/UBER|\bUBR\b|CABIFY|DIDI|SUBTE|EMOVA|\bSUBE\b/],['Auto',/AXION|\bYPF\b|SHELL|EST DE SERVICIO|AUTOPISTA|AUBASA|PEAJE|PARKING|ESTACIONAM|SAN CRISTOBAL|REPUESTO|HOLLEY/],['Supermercado',/PEDIDOSYA (MARKET|CARREFOU)|\bVEA|^DIA TIENDA|VITAL SUPER|COTO|CARREFOUR|JUMBO|\bDISCO\b|CHANGOMAS|SUPERMERC/],['Comida',/PEDIDOSYA|RAPPI|DONALD|BURGER|SANDWICH|SUSHI|PIZZ|RESTAURANT|\bBAR\b|CAFE/],['Servicios',/^PERSONAL\b|MOVISTAR|^CLARO|TELECENTRO|FIBERTEL|EDENOR|EDESUR|METROGAS|AYSA|NATURGY/],['Salud',/FARMA|SPORTCLU|MEGATLON|\bGYM\b|OSDE|SWISS MED/],['Compras',/MERCADOLIBRE|ELECTRO|BIDCOM|PARFUM|FRAVEGA|MUSIMUNDO|CETROGAR|AMAZON/],['Ropa',/QUIKSILVER|ADIDAS|NIKE|ZARA|DEXTER/]];
+const REG=[['Juegos',/RIOT|STEAM|PLAYSTATION|\bGAMES?\b|XBOX|NINTENDO|EPIC ?GAMES/],['Suscripciones',/SPOTIFY|YOUTUBE|ANTHROPIC|OPENAI|APPLE\.COM|NETFLIX|DISNEY|HBO|GOOGLE/],['Transporte',/UBER|\bUBR\b|CABIFY|DIDI|SUBTE|EMOVA|\bSUBE\b/],['Auto',/AXION|\bYPF\b|SHELL|EST DE SERVICIO|AUTOPISTA|AUBASA|PEAJE|PARKING|ESTACIONAM|REPUESTO|NEUMATIC|SAN CRISTOBAL|SANCOR SEG|LA CAJA|FEDERACION PATRONAL|RIVADAVIA|ALLIANZ|ZURICH|MAPFRE/],['Supermercado',/PEDIDOSYA (MARKET|CARREFOU)|\bVEA|^DIA TIENDA|VITAL SUPER|COTO|CARREFOUR|JUMBO|\bDISCO\b|CHANGOMAS|SUPERMERC/],['Comida',/PEDIDOSYA|RAPPI|DONALD|BURGER|SANDWICH|SUSHI|PIZZ|RESTAURANT|\bBAR\b|CAFE/],['Servicios',/^PERSONAL\b|MOVISTAR|^CLARO|TELECENTRO|FIBERTEL|EDENOR|EDESUR|METROGAS|AYSA|NATURGY/],['Salud',/FARMA|SPORTCLU|MEGATLON|\bGYM\b|OSDE|SWISS MED/],['Compras',/MERCADOLIBRE|ELECTRO|BIDCOM|PARFUM|FRAVEGA|MUSIMUNDO|CETROGAR|AMAZON/],['Ropa',/ADIDAS|PUMA STORE|LEVIS|NIKE|ZARA|DEXTER/]];
 const MM='ene feb mar abr may jun jul ago sep oct nov dic'.split(' '),dec=s=>+s.replace(/\./g,'').replace(',','.');
 const fec=(d,m,a)=>{const i=/\d/.test(m)?+m:MM.indexOf(m.toLowerCase().slice(0,3))+1;return i>0&&i<13?(a.length===2?'20'+a:a)+'-'+p2(i)+'-'+p2(+d):''};
 const limpio=s=>{const t=s.replace(/^(MERPAGO|DLO|PAYU\*AR|EBN|WL) ?\*/i,'').replace(/\S*USD\s*[\d.,]+.*$/,'').replace(/\s+[\d-]{6,}.*$/,'').replace(/(\s+[A-Z]{2,4})?\d{7,}.*$/,'').replace(/\s+P1\w+\s*$/,'').replace(/\*/g,' ').replace(/\s+/g,' ').trim();return t.toLowerCase().replace(/(^|[ .])\p{L}/gu,c=>c.toUpperCase()).slice(0,40)};
@@ -595,8 +597,7 @@ function leer(L){L=L.map(l=>l.normalize('NFC'));const F='(\\d{2})[-/. ]([A-Za-z]
  let suel=0;G.filter(x=>x.v<0).forEach(x=>{const y=G.find(z=>z.v>=-x.v&&z.n===x.n&&z.us===x.us&&!z.q);if(y){y.v+=x.v;y.re=1}else suel++});
  const R=G.filter(x=>x.v>0);if(imp>0)R.push({id:'imp'+cierre,f:cierre,n:'Comisión e impuestos',v:imp,c:'Impuestos',k:0,q:0});
  return{R,me,ok,tot,suel,ci}}
-async function texto(file){const u='';for(const f of['pdf.min.js','pdf.worker.min.js'])if(!document.querySelector(`script[src="${u+f}"]`))await new Promise((ok,no)=>{const e=document.createElement('script');e.src=u+f;e.onload=ok;e.onerror=()=>{e.remove();no(Error('lib'))};document.head.append(e)});
- pdfjsLib.GlobalWorkerOptions.workerSrc=u+'pdf.worker.min.js';const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise,L=[];
+let pdfl=null;async function texto(file){try{pdfl??=await import('./pdf.min.mjs')}catch{throw Error('lib')}pdfl.GlobalWorkerOptions.workerSrc='pdf.worker.min.mjs';const doc=await pdfl.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise,L=[];
  for(let i=1;i<=doc.numPages;i++){const g=[];for(const t of(await(await doc.getPage(i)).getTextContent()).items){if(!t.str.trim()||Math.abs(t.transform[1])>.01||/Responsable Inscripto/i.test(t.str))continue;const x=t.transform[4],y=t.transform[5];let o=g.find(o=>Math.abs(o.y-y)<2.5);if(!o)g.push(o={y,a:[]});o.a.push([x,t.str.trim()])}
   g.sort((a,b)=>b.y-a.y).forEach(o=>L.push(o.a.sort((a,b)=>a[0]-b[0]).map(z=>z[1]).join(' ').replace(/\s+/g,' ')))}return L}
 let rs=null;const pesos=x=>x.us?0:Math.round(x.v);
@@ -791,7 +792,7 @@ function pedirCot(viejo=5){if(pidiendo)return pidiendo;const h=Date.now(),de=k=>
  pidiendo=Promise.allSettled([trae('https://dolarapi.com/v1/dolares').then(L=>{const o={};for(const z of L)if(esN(z.venta))o[z.casa]={c:esN(z.compra)?z.compra:0,v:z.venta,f:Date.parse(z.fechaActualizacion)||h};if(!Object.keys(o).length)throw 0;cot.d=o}),
   ...['cedear','usa'].filter(k=>de(k).length).map(k=>traeAcc(k,de(k)).then(o=>{cot.a={...cot.a,...o};cot.ta=h}))]).then(R=>{pidiendo=null;const mal=R.filter(x=>x.status==='rejected').length;cot.err=mal?1:0;cot.t=mal===R.length?h-4*6e4:h;try{localStorage.setItem(KC,JSON.stringify(cot))}catch{}pintaCot()});return pidiendo}
 const cambio=p=>`<span class="cam ${p<0?'mal':p>0?'ent':''}">${p?svg(p<0?'baja':'sube'):''}${p>0?'+':''}${p.toLocaleString('es-AR',{maximumFractionDigits:2})}% hoy</span>`;
-function filaAcc(a,i,x){const z=cot.a?.[a.k+':'+a.s],us=a.k==='usa',mep=cot.d?.bolsa?.c,q=a.q||0,pre=z?(us?fmtU(z.c):fmtP(z.c)):'',tot=z&&q?(us?fmtU(z.c*q):fmt(z.c*q)):'',otro=z&&q?(us?(mep?`${fmt(z.c*q*mep)} al MEP`:''):(z.d?fmtU(z.d*q):'')):'';
+function filaAcc(a,i,x){const z=cot.a?.[a.k+':'+a.s],us=a.k==='usa',mep=cot.d?.bolsa?.c,q=+a.q||0,pre=z?(us?fmtU(z.c):fmtP(z.c)):'',tot=z&&q?(us?fmtU(z.c*q):fmt(z.c*q)):'',otro=z&&q?(us?(mep?`${fmt(z.c*q*mep)} al MEP`:''):(z.d?fmtU(z.d*q):'')):'';
  return`<div class="acc"><span><b>${esc(a.s)}</b><small>${q?`${q.toLocaleString('es-AR')} ${us?(q===1?'acción':'acciones'):'CEDEAR'}`:us?'Acción en EE.UU.':'CEDEAR'}</small>${z&&q?`<small class="n">${pre} c/u</small>`:''}</span><span class="der"><b class="n">${z?tot||pre:'Sin dato'}</b>${otro?`<small class="n">${otro}</small>`:''}${z?`<small>${cambio(z.p)}</small>`:''}</span>${x?`<button data-q="${i}" aria-label="Sacar ${esc(a.s)}">${svg('x')}</button>`:''}</div>`}
 function pintaCot(){const d=cot.d,c=$('cot');c.innerHTML=`<span class="cab"><b>Dólar hoy</b>${svg('der')}</span>`+(d?`<span class="tres">${['oficial','tarjeta','blue'].filter(k=>d[k]).map(k=>`<span><span>${CASAS.find(z=>z[0]===k)[1]}</span><b class="n">${fmt(d[k].v)}</b></span>`).join('')}</span>`:`<span class="soft">${pidiendo?'Buscando cotizaciones…':'No pude traer las cotizaciones. Tocá para probar de nuevo.'}</span>`)+acc().map((a,i)=>filaAcc(a,i)).join('')+(d&&(cot.err||Date.now()-cot.t>36e5)?`<span class="soft" style="font-size:13px;font-weight:500">Son las de ${cuando(Math.max(...Object.values(d).map(z=>z.f)))}</span>`:'');
  if(!$('dcot').open)return;const us=calc(mes).us;
@@ -805,7 +806,7 @@ $('c-f').onsubmit=async e=>{e.preventDefault();const s=$('c-s').value.trim().toU
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='inicio')pedirCot()});
 
 // Versión: tiene que coincidir con version.json. Si en el servidor hay otra, ofrece actualizar
-const VERSION='21';
+const VERSION='22';
 $('ver-n').textContent='Versión '+VERSION;
 async function hayNueva(){try{const j=await(await fetch('version.json',{cache:'no-store'})).json();$('nueva-v').hidden=!j.version||j.version===VERSION}catch{}}
 $('act').onclick=()=>location.reload();
@@ -830,9 +831,18 @@ $('bk').onclick=async()=>{if(demo)return toast('Estás en el ejemplo.');const n=
  try{if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),9000)}
  localStorage.setItem('gastos-copia',ymd());estado();recordar();toast('Copia guardada: '+n)}catch(e){if(e.name!=='AbortError')toast('No se pudo guardar la copia.')}};
 $('rst').onclick=()=>demo?toast('Estás en el ejemplo.'):$('fbk').click();
-$('fbk').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text()),o={},F=/^\d{4}-\d\d-\d\d$/,M=/^\d{4}-\d\d$/;if(j.app!=='gastos')throw 0;
- for(const[k,x]of Object.entries(j.items)){const m=Number.isFinite(x.m);if(k==='cfg'?x.s&&x.l&&x.lc&&Array.isArray(x.cats):m&&(x.t==='g'||x.t==='i')?F.test(x.f):m&&x.t==='f'?M.test(x.d):m&&x.t==='c'&&M.test(x.d)&&x.q>0)o[k]=x}
- for(const x of Object.values(o))if(x.b&&!M.test(x.b))delete x.b;const antes=items;items=j.v>=2?o:migrar(o);local();render();toast('Copia restaurada',()=>{items=antes;local();render()})}catch{toast('Ese archivo no es una copia de esta app.')}};
+// Lo que viene en un archivo se rearma campo por campo: cada dato tiene que ser del tipo que corresponde, y lo demás se descarta
+function sano(I){const F=/^\d{4}-\d\d-\d\d$/,M=/^\d{4}-\d\d$/,obj=v=>v&&typeof v==='object'&&!Array.isArray(v),N=v=>typeof v==='number'&&Number.isFinite(v),S=(v,n=120)=>typeof v==='string'?v.slice(0,n):'',D1=v=>Number.isInteger(+v)&&+v>0&&+v<32,L=v=>Array.isArray(v)?v:[],o={};
+ const mapa=(v,k)=>Object.fromEntries(Object.entries(obj(v)?v:{}).filter(([a,b])=>k(a)&&N(b)));
+ for(const[id,x]of Object.entries(obj(I)?I:{})){if(!obj(x)||id==='__proto__'||id.length>160)continue;
+  if(id==='cfg'){if(!obj(x.s)||!obj(x.l)||!obj(x.lc)||!Array.isArray(x.cats))continue;const c={t:'cfg',s:mapa(x.s,a=>M.test(a)),l:mapa(x.l,a=>M.test(a)),lc:mapa(x.lc,a=>a.length<=40),cats:L(x.cats).filter(k=>typeof k==='string'&&k.trim()).map(k=>k.slice(0,40)),p:obj(x.p)&&D1(x.p.d)&&N(x.p.m)?{d:+x.p.d,m:x.p.m}:null,
+    tar:obj(x.tar)&&D1(x.tar.c)&&D1(x.tar.v)?{c:+x.tar.c,v:+x.tar.v,x:L(x.tar.x).filter(z=>obj(z)&&F.test(z.c)&&F.test(z.v)).map(z=>({c:z.c,v:z.v}))}:null,rec:L(x.rec).filter(z=>obj(z)&&S(z.k)&&S(z.c)).map(z=>({k:S(z.k),c:S(z.c,40)})),acc:L(x.acc).filter(z=>obj(z)&&/^[A-Z0-9.]{1,8}$/.test(z.s)&&/^(cedear|usa)$/.test(z.k)).map(z=>({s:z.s,k:z.k,q:N(z.q)?z.q:0}))};
+   if(N(x.lh))c.lh=x.lh;o.cfg=c;continue}
+  if(!N(x.m)||!['g','i','f','c'].includes(x.t))continue;const v={t:x.t,m:x.m,n:S(x.n),ts:N(x.ts)?x.ts:0};if(x.t!=='i')v.c=S(x.c,40)||'Otros';if(N(x.u))v.u=x.u;
+  if(x.t==='g'||x.t==='i'){if(!F.test(x.f))continue;v.f=x.f;if(x.t==='g'&&x.cr)v.cr=1;if(M.test(x.b))v.b=x.b}else{if(!M.test(x.d))continue;v.d=x.d;if(x.t==='f'&&M.test(x.h))v.h=x.h;if(x.t==='c'){if(!(N(x.q)&&x.q>0&&x.q<=120))continue;v.q=x.q}}
+  o[id]=v}
+ return o}
+$('fbk').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='gastos')throw 0;const o=sano(j.items);if(!o.cfg)throw 0;const antes=items;items=j.v>=2?o:migrar(o);local();render();toast('Copia restaurada',()=>{items=antes;local();render()})}catch{toast('Ese archivo no es una copia de esta app.')}};
 render();
 }
 </script>

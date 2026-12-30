@@ -1,7 +1,7 @@
 Esta app usa:
 
 GSAP 3.13.0 - Copyright 2025, GreenSock. https://gsap.com/standard-license
-pdf.js 3.11.174 - Mozilla, licencia Apache 2.0
+pdf.js 6.5.438 - Mozilla, licencia Apache 2.0
 Onest - licencia SIL Open Font License 1.1
 
 React Bits (https://github.com/DavidHDev/react-bits)

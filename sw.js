@@ -1,8 +1,8 @@
 // Guarda la app en el celular para que abra sin internet.
 // Con conexión busca siempre la última versión; sin conexión usa la guardada.
-const CACHE = 'gastos-21';
+const CACHE = 'gastos-22';
 const ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'logo-180.png', 'logo-192.png', 'logo-512.png',
-  'onest.woff2', 'gsap.min.js', 'pdf.min.js', 'pdf.worker.min.js'];
+  'onest.woff2', 'gsap.min.js', 'pdf.min.mjs', 'pdf.worker.min.mjs'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
