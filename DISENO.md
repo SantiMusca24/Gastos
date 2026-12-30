@@ -28,4 +28,5 @@ Al subir un cambio hay que aumentar la versión en `index.html`, `version.json` 
 - **Bloqueo:** opcional. Huella o cara del celular, con PIN de 6 números de respaldo. Tapa la app, no cifra: no prometer más que eso.
 - **Capturas:** cada una se lee dos veces, en dos tamaños. Si un monto no coincide, va primero, marcado y editable. Nunca cargar en silencio un número dudoso.
 - **Tutorial:** cinco pasos, solo la primera vez y siempre salteable. Muestra piezas de la app con datos inventados, no capturas. Si cambia una función importante, se actualiza.
-- **Ahorro:** es el objetivo de la app: el chanchito va en Inicio justo debajo del total, con todas las metas a la vista, sin pestaña nueva. Lo guardado no es un gasto, pero baja lo que queda para gastar ese mes. Las metas en dólares quedan aparte.
+- **Ahorro:** es el objetivo de la app. En Inicio va debajo de la categoría principal y arriba del reparto, sin pestaña nueva. Cada meta tiene su barra en cuatro tramos, con color y palabras según el avance, y se ve cuánto se guardó cada mes. Lo guardado no es un gasto, pero baja lo que queda para gastar. Las metas en dólares quedan aparte.
+- **Sueldo:** arriba, junto a lo gastado, siempre se ve de cuánto.
