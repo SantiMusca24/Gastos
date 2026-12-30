@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Bloqueo: solo corre el código propio y solo se conecta con las cotizaciones. La huella la calcula publicar.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-RUjYfHlj2bGJCuEuFilXXhWPL7LmvAc8IqebKsfeamk='; worker-src 'self'; connect-src 'self' https://dolarapi.com https://data912.com; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4gVbb9h7FQmOTAJosKOYZUQzUTjfBWJEhD++ZdhF2mA='; worker-src 'self'; connect-src 'self' https://dolarapi.com https://data912.com; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'">
 <title>Control de gastos</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="description" content="Anotá lo que gastás y mirá cuánto te queda en el mes.">
@@ -121,6 +121,7 @@ header,main{position:relative;z-index:1}
   <details class="caja" id="mano"><summary>Control a mitad de mes</summary><p class="soft">Incluye los fijos y las cuotas.</p>
   <div class="f2"><label>Al día<input id="l-d" inputmode="numeric" placeholder="15"></label><label>no más de<input id="l-m" class="plata" inputmode="numeric"></label></div></details>
   <details class="caja"><summary>Atajos</summary><ul id="atajos"><li><b>Mantené apretado el +</b> para dictar, cargar cuotas, un fijo o un ingreso.</li><li><b>Deslizá la pantalla de costado</b> para cambiar de sección.</li><li><b>Deslizá un gasto a la izquierda</b> para borrarlo.</li><li><b>Tocá el título que queda arriba</b> al bajar para volver al principio.</li></ul></details>
+  <button class="alt" id="tu-ver" style="width:100%;margin-top:16px">Ver el tutorial</button>
   <!-- PRUEBA: sacar este bloque y su código (buscar PRUEBA) -->
   <div class="caja" id="cero"><h2>Empezar de cero</h2><p class="soft" id="cero-t">Borra todo lo de este celular. Es para probar la app.</p><div class="btns"><button class="alt" id="cero-b">Borrar todo</button><button id="cero-n" hidden>Cancelar</button></div></div>
   <!-- FIN PRUEBA -->
@@ -192,7 +193,13 @@ nav{transition:width .3s,padding .3s}#nav button{transition:min-height .3s,color
 @media(forced-colors:active){.tor svg,.tor i{forced-color-adjust:none}}
 #cu-t{padding:0;color:var(--pri);font-weight:650;display:block}#form.escribe .tec{display:none}#form input.act{outline:3px solid var(--pri);outline-offset:2px}.tec button:disabled{opacity:.35}
 body.cerrado>*:not(#candado){visibility:hidden!important}
-#candado{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;border-radius:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}#candado::backdrop{background:var(--bg)}
+#candado,#tuto{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;border-radius:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}#candado::backdrop,#tuto::backdrop{background:var(--bg)}
+#tu{max-width:400px;height:100%;margin:auto;display:flex;flex-direction:column}#tu header{flex:none;padding:0;min-height:48px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600}#tu-x{color:var(--soft);font-weight:600}
+#tu-m{flex:1;min-height:0;overflow-y:auto;margin-inline:-16px;padding:8px 16px;display:flex;flex-direction:column;text-align:center}#tu-m>*{flex:none}#tu-v{margin-top:auto}#tu-m>p{margin-bottom:auto!important}#tu-m h2{font-size:25px;line-height:32px;margin:32px 0 8px;text-wrap:balance;outline:0}#tu-m p{margin:0;color:var(--soft);text-wrap:pretty}
+#tu-v{min-height:216px;display:grid;align-content:center;gap:8px;text-align:start}#tu-d{display:flex;justify-content:center;gap:8px;padding:16px 0}#tu-d i{width:8px;height:8px;border-radius:4px;background:var(--line);transition:background .2s}#tu-d i.si{background:var(--pri)}#tu-b{display:grid;grid-template-columns:auto 1fr;gap:8px}#tu-b.uno{grid-template-columns:1fr}
+.tv{border-radius:24px;background:var(--card);border:1px solid var(--borde);box-shadow:var(--s1);padding:16px}.tv.tvf{display:flex;align-items:center;gap:12px;padding:12px 16px;font-weight:600}.tv.tvf .n{margin-left:auto}.tv small{display:block;font-size:13px;line-height:16px;color:var(--soft);font-weight:500}.tv.noche{background:linear-gradient(#0b1236,#1d3a7a);color:#fff;border:0}.tv.noche small{color:#d5dcff}.tv.noche>b{display:block;font-size:39px;line-height:48px}.tv.noche .bar{height:8px;margin:16px 0;background:#ffffff33}.tv.noche .bar i{background:#8f9bff}.tv .dos{display:flex;justify-content:space-between}.tv .dos b{font-size:20px}.tv .dos>span:last-child{text-align:end}
+.tvm{display:flex;justify-content:center;align-items:center;gap:16px;margin-bottom:16px}.tvm span{display:grid;place-items:center;width:64px;height:64px;border-radius:20px;background:var(--pri);color:var(--on)}.tvm span+span{background:var(--sea);color:var(--pri)}.tvm svg.i{width:32px;height:32px}.tvc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;justify-items:center;font-size:13px;font-weight:600;text-align:center}.tvc>div{display:grid;justify-items:center;gap:4px}
+@media(max-height:620px){#tu-v{min-height:0}#tu-m h2{margin-top:16px;font-size:20px;line-height:24px}#tu-d{padding:8px 0}.tv.tvf{padding:8px 16px}}
 #ca{max-width:360px;min-height:100%;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}#ca h2{margin:8px 0 0;font-size:25px}#ca-p{display:flex;gap:16px;margin:16px 0 8px}#ca-p i{width:16px;height:16px;border-radius:50%;border:2px solid var(--soft)}#ca-p i.si{background:var(--pri);border-color:var(--pri)}#ca-e{min-height:24px;font-weight:600}#ca .tec{width:100%}#ca-h{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}#ca-h svg.i{width:24px;height:24px}#ca-o{color:var(--soft);font-weight:600}
 @media(max-height:640px){#ca>.ic{display:none}#ca .tec button{min-height:44px;height:44px}}
 .ri input[data-m]{width:112px;min-width:0;text-align:right;height:44px;padding:0 8px}
@@ -221,6 +228,8 @@ textarea{width:100%;font:inherit;font-size:20px;color:inherit;background:var(--c
 <button id="mic" class="main" aria-label="Empezar o parar de escuchar"><i data-i="mic"></i></button><p id="v-est" class="soft" role="status" style="text-align:center;min-height:24px;margin-bottom:8px"></p>
 <textarea id="v-txt" aria-label="Lo que entendí" placeholder="Auto 50.000, 28 de diciembre, crédito"></textarea><div id="v-l"></div><div id="v-tar" class="tar" hidden><p>Poné los días de tu tarjeta para saber en qué mes la pagás.</p><div class="f2"><label>Cierra el día<input id="v-c" inputmode="numeric" placeholder="28" maxlength="2"></label><label>Se paga el día<input id="v-v" inputmode="numeric" placeholder="8" maxlength="2"></label></div></div><p class="mal" id="v-e" role="alert" style="font-weight:600;margin-top:8px"></p>
 <div class="btns"><button class="main" id="v-ok" style="flex:1" disabled>Confirmar</button><button class="alt" id="v-otra">Dictar de nuevo</button></div></dialog>
+<dialog id="tuto" aria-labelledby="tu-t"><div id="tu"><header><span class="soft" id="tu-n"></span><button id="tu-x">Saltar</button></header><div id="tu-m"><div id="tu-v" aria-hidden="true"></div><h2 id="tu-t" tabindex="-1"></h2><p id="tu-p"></p></div>
+<div id="tu-d" aria-hidden="true"></div><div id="tu-b"><button id="tu-a" class="alt">Atrás</button><button id="tu-s" class="main">Siguiente</button></div></div></dialog>
 <dialog id="candado" aria-labelledby="ca-t"><div id="ca"><span class="ic" style="--c:var(--pri)"><i data-i="candado"></i></span><h2 id="ca-t"></h2><p class="soft" id="ca-s"></p><div id="ca-p" role="img"></div><p class="mal" id="ca-e" role="alert"></p>
 <div class="tec" id="ca-k"></div><button class="alt" id="ca-h"><i data-i="huella"></i><span>Usar huella o cara</span></button><button id="ca-o"></button></div></dialog>
 <input type="file" id="pdf" accept="application/pdf,.pdf" hidden><input type="file" id="cap" accept="image/*" multiple hidden>
@@ -835,7 +844,7 @@ $('c-f').onsubmit=async e=>{e.preventDefault();const s=$('c-s').value.trim().toU
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='inicio')pedirCot()});
 
 // Versión: tiene que coincidir con version.json. Si en el servidor hay otra, ofrece actualizar
-const VERSION='26';
+const VERSION='27';
 $('ver-n').textContent='Versión '+VERSION;
 async function hayNueva(){try{const j=await(await fetch('version.json',{cache:'no-store'})).json();$('nueva-v').hidden=!j.version||j.version===VERSION}catch{}}
 $('act').onclick=()=>location.reload();
@@ -872,6 +881,22 @@ function sano(I){const F=/^\d{4}-\d\d-\d\d$/,M=/^\d{4}-\d\d$/,obj=v=>v&&typeof v
   o[id]=v}
  return o}
 $('fbk').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='gastos')throw 0;const o=sano(j.items);if(!o.cfg)throw 0;const antes=items;items=j.v>=2?o:migrar(o);local();render();toast('Copia restaurada',()=>{items=antes;local();render()})}catch{toast('Ese archivo no es una copia de esta app.')}};
+// Tutorial: aparece solo la primera vez; después queda en Ajustes
+const TU=[['Mirá cuánto te queda','Poné hasta cuánto querés gastar en el mes. La app te muestra cuánto llevás y te avisa antes de que te pases.',()=>`<div class="tv noche"><small>Llevás gastado</small><b class="n">$434.500</b><div class="bar"><i style="width:54%"></i></div><div class="dos"><span><small>Te quedan</small><b class="n">$365.500</b></span><span><small>Tu límite</small><b class="n">$800.000</b></span></div></div>`],
+ ['Anotar lleva segundos','Tocá el +, poné el monto y elegí la categoría. También podés dictarlo: “nafta 50 mil con crédito”.',()=>`<div class="tvm"><span>${svg('mas')}</span><span>${svg('mic')}</span></div><div class="tvc">${['Comida','Auto','Salidas','Casa'].map(k=>`<div>${redondo(k)}${k}</div>`).join('')}</div>`],
+ ['O cargá muchos juntos','Con una captura de Mercado Pago o de la tarjeta BBVA, o con el PDF del resumen, la app lee los gastos y los separa. Vos los revisás antes de cargarlos.',()=>[['Supermercado','Verdulería','$23.500'],['Auto','Nafta','$50.000'],['Suscripciones','Música','$4.200']].map(([k,n,v])=>`<div class="tv tvf">${redondo(k)}<span>${n}<small>${k}</small></span><span class="n">${v}</span></div>`).join('')],
+ ['El crédito cuenta cuando lo pagás','Una compra con crédito va al mes en que pagás la tarjeta. Si elegís “Ya pagado”, cuenta en el momento. Los fijos y las cuotas se suman solos cada mes.',()=>`<div class="tv tvf"><span>Crédito<small>Compraste hoy</small></span><span class="n">Va en ${nom(mv(cur(),1))}</span></div><div class="tv tvf"><span>Ya pagado<small>Compraste hoy</small></span><span class="n">Va en ${nom(cur())}</span></div>`],
+ ['Tus datos quedan en tu celular','Tus gastos no se suben a ningún lado. Por eso, guardá una copia cada tanto. En Ajustes también podés pedir la huella para entrar.',()=>[['copia','Copia de seguridad','Por si cambiás de celular'],['huella','Bloqueo','Huella, cara o PIN'],['ajustes','Ajustes','El engranaje de arriba']].map(([k,n,d])=>`<div class="tv tvf"><span class="ic" style="--c:var(--pri);color:var(--on)">${svg(k)}</span><span>${n}<small>${d}</small></span></div>`).join('')]];
+let tuP=0,tuPrimera=false;
+function pasoTu(n,dir=1){tuP=n;const[t,p,v]=TU[n],fin=n===TU.length-1;$('tu-n').textContent=`${n+1} de ${TU.length}`;$('tu-t').textContent=t;$('tu-p').textContent=p;$('tu-v').innerHTML=v();$('tu-m').scrollTop=0;$('tu-d').innerHTML=TU.map((_,i)=>`<i class="${i===n?'si':''}"></i>`).join('');$('tu-a').hidden=!n;$('tu-b').classList.toggle('uno',!n);$('tu-s').textContent=!fin?'Siguiente':tuPrimera?'Empezar':'Listo';$('tu-x').textContent=tuPrimera?'Saltar':'Cerrar';$('tu-x').hidden=fin;
+ if(!quieto)G.fromTo([...$('tu-v').children,$('tu-t'),$('tu-p')],{x:24*dir,opacity:0},{x:0,opacity:1,duration:.35,stagger:.04,ease:'power2.out',clearProps:'transform,opacity',overwrite:true})}
+function verTuto(primera){tuPrimera=!!primera;pasoTu(0);if(!$('tuto').open)$('tuto').showModal();$('tu-t').focus({preventScroll:true})}
+const sigTu=()=>{if(tuP===TU.length-1)return $('tuto').close();pasoTu(tuP+1);$('tu-t').focus({preventScroll:true})},antTu=()=>{if(tuP){pasoTu(tuP-1,-1);$('tu-t').focus({preventScroll:true})}};
+$('tu-s').onclick=sigTu;$('tu-a').onclick=antTu;$('tu-x').onclick=()=>$('tuto').close();$('tu-ver').onclick=()=>verTuto();
+$('tuto').addEventListener('close',()=>{try{localStorage.setItem('gastos-tuto','1')}catch{}});
+$('tuto').addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&tuP<TU.length-1)sigTu();else if(e.key==='ArrowLeft')antTu()});
+{let x0=null,y0=0;$('tuto').addEventListener('touchstart',e=>{x0=e.touches.length===1?e.touches[0].clientX:null;y0=e.touches[0].clientY},{passive:true});$('tuto').addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.6)dx<0?tuP<TU.length-1&&sigTu():antTu()},{passive:true})}
+
 // Bloqueo con huella o cara del celular y PIN de respaldo. Tapa la app; no cifra los datos.
 // La huella nunca llega acá: el celular solo contesta si reconoció al dueño
 const LL='gastos-llave',b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),de64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),azar=n=>crypto.getRandomValues(new Uint8Array(n));
@@ -917,6 +942,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){salio=Date
 if(llave()&&!conPase()){cerrarApp();conHuella()}
 addEventListener('pagehide',daPase);
 render();
+try{if(!Object.keys(cfg().s).length&&!localStorage.getItem('gastos-tuto')&&!llave())verTuto(true)}catch{}
 }
 </script>
 </body>
