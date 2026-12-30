@@ -25,3 +25,4 @@ Al subir un cambio hay que aumentar la versión en `index.html`, `version.json` 
 - **Capturas de Mercado Pago:** se leen en el celular, nunca se mandan afuera. Los gastos vienen marcados; la plata que entró, no. Lo repetido no se carga dos veces.
 - **Seguridad:** la app solo corre su propio código y solo se conecta con las cotizaciones. Cada versión se prepara con `python3 publicar.py N`; si se cambia el código sin eso, no abre. Lo que viene de un archivo se valida campo por campo.
 - **Bloqueo:** opcional. Huella o cara del celular, con PIN de 6 números de respaldo. Tapa la app, no cifra: no prometer más que eso.
+- **Capturas:** cada una se lee dos veces, en dos tamaños. Si un monto no coincide, va primero, marcado y editable. Nunca cargar en silencio un número dudoso.
