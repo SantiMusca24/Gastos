@@ -19,6 +19,7 @@ Al subir un cambio hay que aumentar la versión en `index.html`, `version.json` 
 - **Meses que vienen:** Inicio muestra el próximo y, si ya hay compras que caen más adelante, también esos.
 - **Lo que no se guardó:** si la app se cierra a mitad de carga, se retoma ese mismo día. Todo cambio y todo borrado se puede deshacer.
 - **Fijos:** cuando un dato no los cuenta, se dice.
+- **Fijos reconocidos:** salen solos de los resúmenes y capturas (servicios conocidos, o mismo comercio y monto en dos meses). Si el último resumen ya no trae uno, se deja de sumar. Siempre se puede decir que no es un fijo.
 - **Reparto del mes:** la torta va en Inicio, debajo de la categoría principal y nunca arriba. Suma lo mismo que el total, con los fijos como una porción aparte, y cada porción tiene nombre, monto y porcentaje al lado.
 - **Teclado:** nunca dos a la vez. Los números se escriben con el de la app en el recuadro marcado; para un nombre, el de la app se esconde.
 - **Dictado:** la pestaña desde la que se dicta decide el tipo (gasto, cuotas, fijo o ingreso) y siempre se muestra lo entendido, editable, antes de guardar.
