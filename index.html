@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Bloqueo: solo corre el código propio y solo se conecta con las cotizaciones. La huella la calcula publicar.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-82xAZpAURaaVudAXUpQoPkTW0f+tuuQIelNnk7ybAVc='; worker-src 'self'; connect-src 'self' https://dolarapi.com https://data912.com; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-r5yGMFgfdSsnn/cWWgeMM3dAI26Ffn1y87E+Q/PqRjA='; worker-src 'self'; connect-src 'self' https://dolarapi.com https://data912.com; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'">
 <title>Control de gastos</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="description" content="Anotá lo que gastás y mirá cuánto te queda en el mes.">
@@ -116,6 +116,7 @@ header,main{position:relative;z-index:1}
   <div class="caja"><h2>Tarjeta de crédito</h2><p class="soft">Las compras a crédito suman en el mes en que las pagás. Cuando cargás un resumen, la app corrige estas fechas.</p>
   <div class="f2"><label>Cierra el día<input id="l-c" inputmode="numeric" placeholder="28" maxlength="2"></label><label>Se paga el día<input id="l-v" inputmode="numeric" placeholder="8" maxlength="2"></label></div></div>
   <div class="caja"><h2>Categorías</h2><div id="propias"></div><form id="nueva" class="fila"><input id="ncat" placeholder="Nueva categoría" aria-label="Nueva categoría" maxlength="24"><button class="alt">Agregar</button></form></div>
+  <div class="caja"><h2>Bloqueo</h2><p class="soft" id="ll-t"></p><div class="btns"><button class="alt" id="ll-si">Activar bloqueo</button><button class="alt" id="ll-h" hidden>Sumar huella</button><button id="ll-no" hidden>Desactivar</button></div></div>
   <div class="caja"><h2>Copia de seguridad</h2><p class="soft">Tus datos están en este celular. Con una copia los recuperás si lo cambiás o lo perdés.</p><p class="soft" id="guarda"></p><div class="btns"><button class="main" id="bk"><i data-i="bajar"></i>Guardar copia</button><button class="alt" id="rst"><i data-i="subir"></i>Restaurar</button></div><input type="file" id="fbk" accept="application/json,.json" hidden></div>
   <details class="caja" id="mano"><summary>Control a mitad de mes</summary><p class="soft">Incluye los fijos y las cuotas.</p>
   <div class="f2"><label>Al día<input id="l-d" inputmode="numeric" placeholder="15"></label><label>no más de<input id="l-m" class="plata" inputmode="numeric"></label></div></details>
@@ -190,6 +191,10 @@ nav{transition:width .3s,padding .3s}#nav button{transition:min-height .3s,color
 @media(max-width:350px){.tor>div{grid-template-columns:1fr;justify-items:center}.tor>div>div{width:100%}}
 @media(forced-colors:active){.tor svg,.tor i{forced-color-adjust:none}}
 #cu-t{padding:0;color:var(--pri);font-weight:650;display:block}#form.escribe .tec{display:none}#form input.act{outline:3px solid var(--pri);outline-offset:2px}.tec button:disabled{opacity:.35}
+body.cerrado>*:not(#candado){visibility:hidden!important}
+#candado{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;border-radius:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}#candado::backdrop{background:var(--bg)}
+#ca{max-width:360px;min-height:100%;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}#ca h2{margin:8px 0 0;font-size:25px}#ca-p{display:flex;gap:16px;margin:16px 0 8px}#ca-p i{width:16px;height:16px;border-radius:50%;border:2px solid var(--soft)}#ca-p i.si{background:var(--pri);border-color:var(--pri)}#ca-e{min-height:24px;font-weight:600}#ca .tec{width:100%}#ca-h{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}#ca-h svg.i{width:24px;height:24px}#ca-o{color:var(--soft);font-weight:600}
+@media(max-height:640px){#ca>.ic{display:none}#ca .tec button{min-height:44px;height:44px}}
 .tecl nav{display:none}.tecl #fab{bottom:calc(12px + var(--tecl,0px))}
 /* Título que se compacta */
 #mini{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;translate:-50% -72px;opacity:0;z-index:2;display:flex;gap:12px;align-items:baseline;white-space:nowrap;padding:8px 20px;border-radius:24px;background:var(--alto);border:1px solid var(--borde);box-shadow:var(--s2);;transition:translate .35s cubic-bezier(.2,.9,.3,1),opacity .25s;pointer-events:none}.col #mini{translate:-50% 0;opacity:1;pointer-events:auto}#mini b{font-weight:750}#mini,#busca{background:var(--hoja)!important}.liviano #mini{-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -215,6 +220,8 @@ textarea{width:100%;font:inherit;font-size:20px;color:inherit;background:var(--c
 <button id="mic" class="main" aria-label="Empezar o parar de escuchar"><i data-i="mic"></i></button><p id="v-est" class="soft" role="status" style="text-align:center;min-height:24px;margin-bottom:8px"></p>
 <textarea id="v-txt" aria-label="Lo que entendí" placeholder="Auto 50.000, 28 de diciembre, crédito"></textarea><div id="v-l"></div><div id="v-tar" class="tar" hidden><p>Poné los días de tu tarjeta para saber en qué mes la pagás.</p><div class="f2"><label>Cierra el día<input id="v-c" inputmode="numeric" placeholder="28" maxlength="2"></label><label>Se paga el día<input id="v-v" inputmode="numeric" placeholder="8" maxlength="2"></label></div></div><p class="mal" id="v-e" role="alert" style="font-weight:600;margin-top:8px"></p>
 <div class="btns"><button class="main" id="v-ok" style="flex:1" disabled>Confirmar</button><button class="alt" id="v-otra">Dictar de nuevo</button></div></dialog>
+<dialog id="candado" aria-labelledby="ca-t"><div id="ca"><span class="ic" style="--c:var(--pri)"><i data-i="candado"></i></span><h2 id="ca-t"></h2><p class="soft" id="ca-s"></p><div id="ca-p" role="img"><i></i><i></i><i></i><i></i></div><p class="mal" id="ca-e" role="alert"></p>
+<div class="tec" id="ca-k"></div><button class="alt" id="ca-h"><i data-i="huella"></i><span>Usar huella o cara</span></button><button id="ca-o"></button></div></dialog>
 <input type="file" id="pdf" accept="application/pdf,.pdf" hidden><input type="file" id="cap" accept="image/*" multiple hidden>
 <dialog id="dimp" aria-label="Cargar resumen"><h2 id="i-t" style="margin:4px 0"></h2><p id="i-s"></p><label id="i-df" hidden>No se ve la fecha de los primeros. ¿De qué día son?<input type="date" id="i-f"></label><p id="i-ok" class="soft"></p>
 <div id="i-l"></div><div id="i-pie"><p style="display:flex;justify-content:space-between"><span class="soft">Total elegido</span><b class="n" id="i-sum"></b></p><p class="mal" id="i-e" role="alert"></p><div class="btns" style="margin-top:4px"><button class="main" id="i-si" style="flex:1"></button><button id="i-no">Cancelar</button></div></div></dialog>
@@ -231,6 +238,8 @@ const MES='enero febrero marzo abril mayo junio julio agosto septiembre octubre 
 const CATS=['Comida','Supermercado','Transporte','Salidas','Casa','Servicios','Salud','Ropa','Suscripciones','Otros','Auto','Juegos','Impuestos','Compras'];
 // Íconos: Lucide (ver LICENCIAS.txt)
 const IC={
+ "huella":"<path d=\"M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4\"/><path d=\"M14 13.12c0 2.38 0 6.38-1 8.88\"/><path d=\"M17.29 21.02c.12-.6.43-2.3.5-3.02\"/><path d=\"M2 12a10 10 0 0 1 18-6\"/><path d=\"M2 16h.01\"/><path d=\"M21.8 16c.2-2 .131-5.354 0-6\"/><path d=\"M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2\"/><path d=\"M8.65 22c.21-.66.45-1.32.57-2\"/><path d=\"M9 6.8a6 6 0 0 1 9 5.2v2\"/>",
+ "candado":"<circle cx=\"12\" cy=\"16\" r=\"1\"/><rect x=\"3\" y=\"10\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M7 10V7a5 5 0 0 1 10 0v3\"/>",
  "captura":"<path d=\"M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21\"/><path d=\"m14 19.5 3-3 3 3\"/><path d=\"M17 22v-5.5\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/>",
  "cambio":"<path d=\"m7 15 5 5 5-5\"/><path d=\"m7 9 5-5 5 5\"/>",
  "ajustes":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>",
@@ -287,7 +296,7 @@ const D=()=>demo||items;
 function put(id,v){traer();memo={};if(demo){v?demo[id]=v:delete demo[id]}else{v?items[id]=v:delete items[id];local()}render()}
 function varios(o){traer();memo={};const d=D();for(const id in o){const v=o[id];v?d[id]=v:delete d[id]}if(!demo)local();render()}
 const refrescar=()=>{if(document.visibilityState==='visible'&&traer())render()};addEventListener('storage',e=>{if(e.key===K&&traer())render()});addEventListener('pageshow',refrescar);document.addEventListener('visibilitychange',refrescar);
-const estado=()=>{let f='';try{f=localStorage.getItem('gastos-copia')||''}catch{}$('guarda').textContent=f?'Última copia: '+f.slice(8)+'/'+f.slice(5,7)+'/'+f.slice(0,4)+'.':'Todavía no hiciste ninguna copia.'};
+const estado=()=>{pintaLlave();let f='';try{f=localStorage.getItem('gastos-copia')||''}catch{}$('guarda').textContent=f?'Última copia: '+f.slice(8)+'/'+f.slice(5,7)+'/'+f.slice(0,4)+'.':'Todavía no hiciste ninguna copia.'};
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
@@ -510,11 +519,11 @@ function irA(t){if(t===tab&&!fc&&!volver)return scrollTo({top:0,behavior:quieto?
 function volverA(){const v=volver;volver=null;fc='';$('busca').value='';dirX=-1;tab=v.tab;mes=v.mes;render();scrollTo(0,v.y)}
 $('vol').onclick=volverA;$('mini').onclick=()=>scrollTo({top:0,behavior:quieto?'auto':'smooth'});
 // Botón Atrás del celular: cierra lo que esté abierto, después vuelve, y recién desde Inicio sale de la app
-let gu=false,ign=false;const abierto=()=>document.querySelector('dialog[open]')||!$('menu').hidden,hayAtras=()=>!!(abierto()||volver||tab!=='inicio'&&Object.keys(cfg().s).length);
+let gu=false,ign=false;const abierto=()=>document.querySelector('dialog[open]:not(#candado)')||!$('menu').hidden,hayAtras=()=>!!(abierto()||volver||tab!=='inicio'&&Object.keys(cfg().s).length);
 try{if(history.state==='g')history.replaceState(null,'')}catch{}
 function guarda(){try{const h=hayAtras();if(h&&!gu){gu=true;history.pushState('g','')}else if(!h&&gu&&!ign){gu=false;ign=true;history.back()}}catch{}}
-addEventListener('popstate',()=>{if(ign){ign=false;guarda();return}gu=false;const d=document.querySelector('dialog[open]');if(d)d.close();else if(!$('menu').hidden)menu(false);else if(volver)volverA();else if(tab!=='inicio')irA('inicio');guarda()});
-document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('close',guarda);new MutationObserver(()=>d.open&&guarda()).observe(d,{attributes:true,attributeFilter:['open']})});
+addEventListener('popstate',()=>{if(ign){ign=false;guarda();return}gu=false;const d=document.querySelector('dialog[open]:not(#candado)');if(d)d.close();else if(!$('menu').hidden)menu(false);else if(volver)volverA();else if(tab!=='inicio')irA('inicio');guarda()});
+document.querySelectorAll('dialog:not(#candado)').forEach(d=>{d.addEventListener('close',guarda);new MutationObserver(()=>d.open&&guarda()).observe(d,{attributes:true,attributeFilter:['open']})});
 // Mantener apretado el +: el botón crece y se vuelve menú
 let largo=false;const OPC=[['mic','Dictar',()=>$('voz').click()],['limites','En cuotas',()=>abrir(null,'c')],['fijos','Gasto fijo',()=>abrir(null,'f')],['ing','Ingreso',()=>abrir(null,'i')],['captura','Captura de Mercado Pago',()=>cargarCap()],['pdf','Cargar resumen',()=>cargarPdf()]];
 $('menu').innerHTML=OPC.map(([k,n],i)=>`<button role="menuitem" data-o="${i}">${svg(k==='limites'?'Compras':k)}${n}</button>`).join('');
@@ -806,7 +815,7 @@ $('c-f').onsubmit=async e=>{e.preventDefault();const s=$('c-s').value.trim().toU
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='inicio')pedirCot()});
 
 // Versión: tiene que coincidir con version.json. Si en el servidor hay otra, ofrece actualizar
-const VERSION='22';
+const VERSION='23';
 $('ver-n').textContent='Versión '+VERSION;
 async function hayNueva(){try{const j=await(await fetch('version.json',{cache:'no-store'})).json();$('nueva-v').hidden=!j.version||j.version===VERSION}catch{}}
 $('act').onclick=()=>location.reload();
@@ -843,6 +852,45 @@ function sano(I){const F=/^\d{4}-\d\d-\d\d$/,M=/^\d{4}-\d\d$/,obj=v=>v&&typeof v
   o[id]=v}
  return o}
 $('fbk').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='gastos')throw 0;const o=sano(j.items);if(!o.cfg)throw 0;const antes=items;items=j.v>=2?o:migrar(o);local();render();toast('Copia restaurada',()=>{items=antes;local();render()})}catch{toast('Ese archivo no es una copia de esta app.')}};
+// Bloqueo con huella o cara del celular y PIN de respaldo. Tapa la app; no cifra los datos.
+// La huella nunca llega acá: el celular solo contesta si reconoció al dueño
+const LL='gastos-llave',b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),de64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),azar=n=>crypto.getRandomValues(new Uint8Array(n));
+const llave=()=>{try{const k=JSON.parse(localStorage.getItem(LL)||'null');return k&&k.hash&&k.sal?k:null}catch{return null}},ponLlave=k=>{try{k?localStorage.setItem(LL,JSON.stringify(k)):localStorage.removeItem(LL);return true}catch{return false}};
+const resumen=async(pin,sal)=>b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:sal,iterations:250000},await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']),256));
+const hayHuella=async()=>{try{return!!window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch{return false}};
+async function creaHuella(){const c=await navigator.credentials.create({publicKey:{challenge:azar(32),rp:{name:'Gastos'},user:{id:azar(16),name:'Gastos',displayName:'Gastos'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},attestation:'none',timeout:60000}});return b64(c.rawId)}
+async function pideHuella(id){const ch=azar(32),r=await navigator.credentials.get({publicKey:{challenge:ch,allowCredentials:[{type:'public-key',id:de64(id),transports:['internal']}],userVerification:'required',timeout:60000}}),d=JSON.parse(new TextDecoder().decode(r.response.clientDataJSON)),f=new Uint8Array(r.response.authenticatorData)[32];return b64(r.rawId)===id&&d.challenge===b64(ch)&&d.origin===location.origin&&(f&5)===5}
+let cerrado=false,paso='',pin='',pin1='',alAbrir=null,salio=0,pidiendoH=false,ocupado=false;
+const puntos=()=>{[...$('ca-p').children].forEach((x,i)=>x.classList.toggle('si',i<pin.length));$('ca-p').setAttribute('aria-label',`${pin.length} de 4 números`)};
+// Pasos: abrir (al entrar), confirma (para desactivar), nuevo y repite (crear PIN), huella (ofrecerla), olvido
+function pantalla(p,err=''){paso=p;pin='';const k=llave(),T={abrir:['Gastos está bloqueada','Poné tu PIN para entrar.'],confirma:['Confirmá que sos vos','Poné tu PIN para seguir.'],nuevo:['Elegí un PIN','Cuatro números. Sirve para entrar si la huella falla.'],repite:['Repetí el PIN','Para asegurarnos de que quedó bien.'],huella:['¿Sumamos tu huella?','Vas a entrar con la huella o la cara que ya usás en el celular. El PIN queda de respaldo.'],olvido:['¿Olvidaste el PIN?','No se puede recuperar. Podés borrar todo lo de este celular y después restaurar una copia de seguridad.']}[p];
+ $('ca-t').textContent=T[0];$('ca-s').textContent=T[1];$('ca-e').textContent=err;const tec=p!=='huella'&&p!=='olvido';$('ca-k').hidden=$('ca-p').hidden=!tec;$('ca-h').hidden=!(p==='huella'||(p==='abrir'||p==='confirma')&&k?.id);
+ $('ca-o').textContent={abrir:'Olvidé el PIN',confirma:'Cancelar',nuevo:'Cancelar',repite:'Cancelar',huella:'Ahora no',olvido:'Volver'}[p];$('ca-b')?.remove();if(p==='olvido'){const b=document.createElement('button');b.id='ca-b';b.className='main';b.style.background='var(--hot)';b.textContent='Borrar todo y empezar de cero';let l=false;b.onclick=()=>{if(!l){l=true;b.textContent='Sí, borrar todo';$('ca-e').textContent=`Se van a perder ${Math.max(0,Object.keys(items).length-1)} movimientos.`;return}
+  items={};try{for(const k of Object.keys(localStorage))if(k.startsWith('gastos-')&&k!==K&&k!=='gastos-liviano')localStorage.removeItem(k)}catch{}demo=null;memo={};local();mes=cur();tab='inicio';fc='';volver=null;abrirApp();render()};$('ca-o').before(b)}
+ puntos();if(!$('candado').open)$('candado').showModal()}
+function cerrarApp(){if(!llave()||cerrado)return;cerrado=true;document.body.classList.add('cerrado');pantalla('abrir')}
+function abrirApp(){cerrado=false;paso='';document.body.classList.remove('cerrado');$('candado').close()}
+function sale(){paso='';alAbrir=null;$('candado').close()}
+async function conHuella(){const k=llave();if(!k?.id||pidiendoH)return;pidiendoH=true;let si=false;try{si=await pideHuella(k.id)}catch{}pidiendoH=false;if(!si||paso!=='abrir'&&paso!=='confirma'){if(paso)$('ca-e').textContent='No se pudo con la huella. Probá otra vez o usá el PIN.';return}entro()}
+function entro(){const k=llave();if(k&&(k.mal||k.hasta))ponLlave({...k,mal:0,hasta:0});if(paso==='abrir')abrirApp();else{const f=alAbrir;sale();f?.()}}
+async function listoPin(){if(paso==='nuevo'){pin1=pin;return pantalla('repite')}if(paso==='repite'){if(pin!==pin1)return pantalla('nuevo','No coinciden. Empezá de nuevo.');const sal=azar(16);ocupado=true;const hash=await resumen(pin,sal);ocupado=false;pin1='';if(!ponLlave({sal:b64(sal),hash,id:''})){sale();return toast('No se pudo guardar el bloqueo.')}pintaLlave();if(await hayHuella())return pantalla('huella');sale();return toast('Bloqueo activado con PIN')}
+ const k=llave();if(!k)return abrirApp();const falta=(k.hasta||0)-Date.now();if(falta>0){pin='';puntos();$('ca-e').textContent=`Muchos intentos. Esperá ${Math.ceil(falta/1000)} segundos.`;return}
+ ocupado=true;const bien=await resumen(pin,de64(k.sal))===k.hash;ocupado=false;if(bien)return entro();const mal=(k.mal||0)+1,esp=mal>=5?Math.min(300,30*2**(mal-5)):0;ponLlave({...k,mal,hasta:esp?Date.now()+esp*1000:0});pin='';puntos();navigator.vibrate?.(60);$('ca-e').textContent=esp?`Muchos intentos. Esperá ${esp} segundos.`:'Ese PIN no es. Probá de nuevo.'}
+$('ca-k').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button type="button" data-d="${k}" ${k==='⌫'?'aria-label="Borrar número"':''}>${k==='⌫'?svg('borrar'):k}</button>`:'<span></span>').join('');
+const teclaPin=k=>{if(ocupado||$('ca-k').hidden)return;if(k==='⌫')pin=pin.slice(0,-1);else if(pin.length<4){$('ca-e').textContent='';pin+=k}puntos();if(pin.length===4)setTimeout(listoPin,90)};
+$('ca-k').onclick=e=>{const k=e.target.closest('[data-d]')?.dataset.d;if(k&&pin.length<4||k==='⌫')teclaPin(k)};
+$('candado').addEventListener('keydown',e=>{if(/^\d$/.test(e.key)&&pin.length<4)teclaPin(e.key);else if(e.key==='Backspace')teclaPin('⌫')});
+$('ca-h').onclick=async()=>{if(paso!=='huella')return conHuella();try{const id=await creaHuella();ponLlave({...llave(),id});pintaLlave();sale();toast('Listo. Ahora entrás con tu huella o tu cara.')}catch{$('ca-e').textContent='No se activó la huella. Podés intentar otra vez o dejar solo el PIN.'}};
+$('ca-o').onclick=()=>{if(paso==='abrir')pantalla('olvido');else if(paso==='olvido')pantalla('abrir');else if(paso==='huella'){sale();toast('Bloqueo activado con PIN')}else sale()};
+// El botón Atrás no puede saltear el bloqueo
+$('candado').addEventListener('cancel',e=>{e.preventDefault();if(!cerrado)sale()});$('candado').addEventListener('close',()=>{if(cerrado)pantalla('abrir')});
+function pintaLlave(){const k=llave();$('ll-t').textContent=k?(k.id?'Está activado con tu huella o tu cara, y con PIN. Se bloquea si dejás la app más de un minuto.':'Está activado con PIN. Se bloquea si dejás la app más de un minuto.'):'Pedí la huella, la cara o un PIN para abrir la app en este celular.';$('ll-si').hidden=!!k;$('ll-no').hidden=!k;$('ll-h').hidden=!k||!!k.id;if(k&&!k.id)hayHuella().then(h=>$('ll-h').hidden=!h||!!llave()?.id)}
+$('ll-si').onclick=()=>demo?toast('Estás en el ejemplo.'):pantalla('nuevo');$('ll-h').onclick=()=>{alAbrir=()=>pantalla('huella');pantalla('confirma')};
+$('ll-no').onclick=()=>{alAbrir=()=>{ponLlave(null);pintaLlave();toast('Bloqueo desactivado')};pantalla('confirma');conHuella()};
+// Si otra ventana de la app se abre mientras está bloqueada, el bloqueo vuelve a quedar arriba
+document.querySelectorAll('dialog:not(#candado)').forEach(d=>new MutationObserver(()=>{if(cerrado&&d.open)$('candado').close()}).observe(d,{attributes:true,attributeFilter:['open']}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){salio=Date.now();if(llave()&&!pidiendoH)document.body.classList.add('cerrado')}else if(!cerrado){document.body.classList.remove('cerrado');if(llave()&&salio&&Date.now()-salio>6e4&&!pidiendoH){cerrarApp();conHuella()}}});
+if(llave()){cerrarApp();conHuella()}
 render();
 }
 </script>
