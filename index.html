@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Bloqueo: solo corre el código propio y solo se conecta con las cotizaciones. La huella la calcula publicar.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4gVbb9h7FQmOTAJosKOYZUQzUTjfBWJEhD++ZdhF2mA='; worker-src 'self'; connect-src 'self' https://dolarapi.com https://data912.com; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+qDIF5OVYHtuKkuNWZFJZQZ0SemPrsPEGMRSFNFMgHA='; worker-src 'self'; connect-src 'self' https://dolarapi.com https://data912.com; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'">
 <title>Control de gastos</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="description" content="Anotá lo que gastás y mirá cuánto te queda en el mes.">
@@ -109,8 +109,9 @@ header,main{position:relative;z-index:1}
 </section>
 <section id="v-limites" hidden><h2 style="font-size:31px;margin-bottom:0">Ajustes</h2>
   <div class="caja"><h2>Tu mes</h2>
-  <label>Lo que cobrás por mes<input id="l-s" class="plata" inputmode="numeric"></label>
-  <label>No quiero gastar más de (todos los meses)<input id="l-h" class="plata" inputmode="numeric" placeholder="Vacío: todo lo que cobrás"></label>
+  <label><span id="l-st"></span><input id="l-s" class="plata" inputmode="numeric"></label>
+  <label><span id="l-smt"></span><input id="l-sm" class="plata" inputmode="numeric"></label>
+  <label>Tu límite todos los meses<input id="l-h" class="plata" inputmode="numeric" placeholder="Vacío: todo lo que cobrás"></label>
   <label><span id="l-lt"></span><input id="l-l" class="plata" inputmode="numeric"></label><p class="mal" id="l-av" role="status" style="font-weight:600"></p></div>
   <div class="caja"><h2>Límite por categoría</h2><p class="soft">Con límite, te aviso al 80% y cuando te pasás. Si lo dejás vacío, te aviso cuando la categoría llega a un tercio y a la mitad de tu presupuesto. Los fijos y las cuotas no cuentan.</p><div id="llc"></div><button class="ir" id="l-mas" style="margin-top:8px"></button></div>
   <div class="caja"><h2>Tarjeta de crédito</h2><p class="soft">Las compras a crédito suman en el mes en que las pagás. Cuando cargás un resumen, la app corrige estas fechas.</p>
@@ -363,7 +364,7 @@ function calcular(m){
  const c=cfg(),all=Object.entries(D()).map(([id,v])=>({id,...v})),de=t=>all.filter(x=>x.t===t);
  const enMes=x=>mesDe(x)===m,g=de('g').filter(enMes).sort((a,b)=>b.f.localeCompare(a.f)||b.ts-a.ts),ex=de('i').filter(enMes);
  const f=de('f').filter(x=>x.d<=m&&(!x.h||x.h>=m)),cu=de('c').map(x=>({...x,k:ix(m)-ix(x.d)+1})).filter(x=>x.k>0&&x.k<=x.q);
- const sum=a=>a.reduce((s,x)=>s+x.m,0),ing=vig(c.s,m)+sum(ex),comp=sum(f)+sum(cu),total=comp+sum(g),tope=c.l[m]||c.lh||ing,us=[...g,...f,...cu].reduce((s,x)=>s+(x.u||0),0);
+ const sum=a=>a.reduce((s,x)=>s+x.m,0),ing=(c.sm?.[m]||vig(c.s,m))+sum(ex),comp=sum(f)+sum(cu),total=comp+sum(g),tope=c.l[m]||c.lh||ing,us=[...g,...f,...cu].reduce((s,x)=>s+(x.u||0),0);
  const dias=diasDe(m),hoy=m<cur()?dias:+ymd().slice(8),P=c.p&&m===cur()&&c.p.d<dias?c.p:null;
  const pc={},pg={},pt={};[...g,...f,...cu].forEach(x=>{if(x.m)pc[x.c]=(pc[x.c]||0)+x.m});g.forEach(x=>{if(x.m){pt[x.c]=(pt[x.c]||0)+x.m;if(x.c!=='Impuestos')pg[x.c]=pt[x.c]}});
  return{c,m,us,pg,pt,g,ex,f,cu,ing,comp,total,tope,dias,hoy,pc,P,ord:Object.entries(pc).sort((a,b)=>b[1]-a[1])}}
@@ -387,7 +388,7 @@ const nada=t=>`<p class="soft">${t}</p>`,tres=a=>a.map(([k,v])=>`<div><span>${k}
 // Si las filas no cambian, solo se actualizan los números: así no se pierde el campo que se está por tocar
 let limTodas=false;
 function pintaLim(r){const l=r.c.lc,o=porUso(),ks=limTodas?o:o.filter((k,i)=>i<5||l[k]),f=JSON.stringify(ks),b=$('llc'),nota=k=>r.pt[k]?`Llevás ${fmt(r.pt[k])}`:'';
- if(b.dataset.f!==f){b.dataset.f=f;b.innerHTML=ks.map((k,i)=>`<label class="fila"><span>${redondo(k)}<span>${esc(k)}<small style="display:block;font-weight:500;font-size:13px;line-height:1.2"></small></span></span><input class="plata" id="lim${i}" data-l="${esc(k)}" inputmode="numeric" placeholder="Sin límite"></label>`).join('')}
+ if(b.dataset.f!==f){b.dataset.f=f;b.innerHTML=ks.map((k,i)=>`<label class="fila"><span>${redondo(k)}<span>${esc(CORTE[k]||k)}<small style="display:block;font-weight:500;font-size:13px;line-height:1.2"></small></span></span><input class="plata" id="lim${i}" data-l="${esc(k)}" inputmode="numeric" placeholder="Sin límite"></label>`).join('')}
  b.querySelectorAll('input').forEach(e=>{const k=e.dataset.l,s=e.parentNode.querySelector('small');s.textContent=nota(k);s.className=l[k]&&r.pt[k]>l[k]?'mal':'soft';if(e!==document.activeElement||!l[k])e.value=pts(l[k])});
  $('l-mas').hidden=limTodas||ks.length===o.length;$('l-mas').textContent='Ver todas las categorías'}
 // Reparto del mes: las categorías más pesadas (y las que tienen aviso), el resto junto y los fijos aparte. Suma lo mismo que el total de arriba
@@ -433,9 +434,9 @@ function render(){memo={};
  $('li').innerHTML=r.ex.map(x=>it(x,x.f.slice(8)+'/'+x.f.slice(5,7))).join('')||nada('Aguinaldo, un trabajo aparte, una venta.')}
  $('mas').setAttribute('aria-label',tab==='fijos'?'Agregar gasto fijo':'Anotar gasto');
  if(tab==='limites'&&(!$('v-limites').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')){
-  $('l-s').value=pts(vig(r.c.s,mes));$('l-h').value=pts(r.c.lh);$('l-lt').textContent=`Solo en ${nom(mes)}`;$('l-l').value=pts(r.c.l[mes]);$('l-l').placeholder=r.c.lh?'Igual que siempre: '+pts(r.c.lh):'Igual que siempre';$('l-c').value=r.c.tar?.c||'';$('l-v').value=r.c.tar?.v||'';$('l-d').value=r.c.p?.d||'';$('l-m').value=pts(r.c.p?.m);
+  $('l-s').value=pts(vig(r.c.s,mes));$('l-st').textContent=`Lo que cobrás por mes (desde ${nom(mes)})`;$('l-smt').textContent=`Lo que cobrás solo en ${nom(mes)}`;$('l-sm').value=pts(r.c.sm?.[mes]);$('l-sm').placeholder='Igual que siempre: '+pts(vig(r.c.s,mes));$('l-h').value=pts(r.c.lh);$('l-lt').textContent=`Tu límite solo en ${nom(mes)}`;$('l-l').value=pts(r.c.l[mes]);$('l-l').placeholder=r.c.lh?'Igual que siempre: '+pts(r.c.lh):'Igual que siempre';$('l-c').value=r.c.tar?.c||'';$('l-v').value=r.c.tar?.v||'';$('l-d').value=r.c.p?.d||'';$('l-m').value=pts(r.c.p?.m);
   $('l-av').textContent=masQ(r.ing,r.c.l[mes]||r.c.lh);pintaPropias();pintaLim(r)}
- if(tab==='resumen'){const a=calc(mv(mes,-1)),hay=a.g.some(x=>+x.f.slice(8)<16)&&vig(r.c.s,mv(mes,-1))>0,sob=r.ing-r.total;
+ if(tab==='resumen'){const a=calc(mv(mes,-1)),hay=a.g.some(x=>+x.f.slice(8)<16)&&a.ing>0,sob=r.ing-r.total;
  $('rt').textContent=pas?(sob>=0?`En ${nom(mes)} te sobraron ${fmt(sob)}`:`En ${nom(mes)} gastaste ${fmt(-sob)} de más`):`Así viene ${nom(mes)}`;
  const sf={};[...r.g,...r.cu].forEach(x=>{if(x.m)sf[x.c]=(sf[x.c]||0)+x.m});const s1=Object.entries(sf).sort((x,y)=>y[1]-x[1])[0],ql=r.tope-r.total;
  $('rl').textContent=lim==='tu límite'?`Tu límite es ${fmt(r.tope)}: ${ql<0?'te pasaste por':pas?'te sobraron':'te quedan'} ${fmt(Math.abs(ql))}.`:'';
@@ -573,7 +574,7 @@ document.querySelector('main').addEventListener('click',e=>{if(fre||Date.now()-c
 document.addEventListener('input',e=>{if(e.target.classList.contains('plata'))e.target.value=pts(num(e.target.value))});
 $('l-mas').onclick=()=>{limTodas=true;pintaLim(calc(mes))};
 $('v-limites').addEventListener('change',e=>{const c=cfg(),i=e.target.id,n=num(e.target.value);
- if(i==='l-s'){if(n)setCfg({s:{...c.s,[mes]:n}})}else if(i==='l-l'){const l={...c.l};n&&n!==c.lh?l[mes]=n:delete l[mes];setCfg({l})}
+ if(i==='l-s'){if(n)setCfg({s:{...c.s,[mes]:n}})}else if(i==='l-sm'){const m={...c.sm};n&&n!==vig(c.s,mes)?m[mes]=n:delete m[mes];setCfg({sm:m})}else if(i==='l-l'){const l={...c.l};n&&n!==c.lh?l[mes]=n:delete l[mes];setCfg({l})}
  else if(i==='l-h'){// los meses ya pasados se quedan con el límite que tenían
   const l={...c.l};let m0=cur();for(const x of Object.values(D())){const m=x.t==='g'||x.t==='i'?mesDe(x):x.d;if(m&&m<m0)m0=m}for(const m of Object.keys(c.s))if(m<m0)m0=m;if(c.lh)for(let m=m0;m<cur();m=mv(m,1))l[m]??=c.lh;setCfg({lh:n,l})}
  else if(i==='l-c'||i==='l-v'){const a=num($('l-c').value),b=num($('l-v').value);if(a>0&&a<32&&b>0&&b<32)nuevaTar({c:a,v:b,x:(c.tar?.x||[]).filter(z=>z.c<ymd())});else if(a>31||b>31)toast('Los días van del 1 al 31.')}
@@ -844,7 +845,7 @@ $('c-f').onsubmit=async e=>{e.preventDefault();const s=$('c-s').value.trim().toU
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='inicio')pedirCot()});
 
 // Versión: tiene que coincidir con version.json. Si en el servidor hay otra, ofrece actualizar
-const VERSION='27';
+const VERSION='28';
 $('ver-n').textContent='Versión '+VERSION;
 async function hayNueva(){try{const j=await(await fetch('version.json',{cache:'no-store'})).json();$('nueva-v').hidden=!j.version||j.version===VERSION}catch{}}
 $('act').onclick=()=>location.reload();
@@ -875,7 +876,7 @@ function sano(I){const F=/^\d{4}-\d\d-\d\d$/,M=/^\d{4}-\d\d$/,obj=v=>v&&typeof v
  for(const[id,x]of Object.entries(obj(I)?I:{})){if(!obj(x)||id==='__proto__'||id.length>160)continue;
   if(id==='cfg'){if(!obj(x.s)||!obj(x.l)||!obj(x.lc)||!Array.isArray(x.cats))continue;const c={t:'cfg',s:mapa(x.s,a=>M.test(a)),l:mapa(x.l,a=>M.test(a)),lc:mapa(x.lc,a=>a.length<=40),cats:L(x.cats).filter(k=>typeof k==='string'&&k.trim()).map(k=>k.slice(0,40)),p:obj(x.p)&&D1(x.p.d)&&N(x.p.m)?{d:+x.p.d,m:x.p.m}:null,
     tar:obj(x.tar)&&D1(x.tar.c)&&D1(x.tar.v)?{c:+x.tar.c,v:+x.tar.v,x:L(x.tar.x).filter(z=>obj(z)&&F.test(z.c)&&F.test(z.v)).map(z=>({c:z.c,v:z.v}))}:null,rec:L(x.rec).filter(z=>obj(z)&&S(z.k)&&S(z.c)).map(z=>({k:S(z.k),c:S(z.c,40)})),acc:L(x.acc).filter(z=>obj(z)&&/^[A-Z0-9.]{1,8}$/.test(z.s)&&/^(cedear|usa)$/.test(z.k)).map(z=>({s:z.s,k:z.k,q:N(z.q)?z.q:0}))};
-   if(N(x.lh))c.lh=x.lh;o.cfg=c;continue}
+   if(N(x.lh))c.lh=x.lh;if(obj(x.sm))c.sm=mapa(x.sm,a=>M.test(a));o.cfg=c;continue}
   if(!N(x.m)||!['g','i','f','c'].includes(x.t))continue;const v={t:x.t,m:x.m,n:S(x.n),ts:N(x.ts)?x.ts:0};if(x.t!=='i')v.c=S(x.c,40)||'Otros';if(N(x.u))v.u=x.u;
   if(x.t==='g'||x.t==='i'){if(!F.test(x.f))continue;v.f=x.f;if(x.t==='g'&&x.cr)v.cr=1;if(M.test(x.b))v.b=x.b}else{if(!M.test(x.d))continue;v.d=x.d;if(x.t==='f'&&M.test(x.h))v.h=x.h;if(x.t==='c'){if(!(N(x.q)&&x.q>0&&x.q<=120))continue;v.q=x.q}}
   o[id]=v}
