@@ -29,4 +29,4 @@ Al subir un cambio hay que aumentar la versión en `index.html`, `version.json` 
 - **Capturas:** cada una se lee dos veces, en dos tamaños. Si un monto no coincide, va primero, marcado y editable. Nunca cargar en silencio un número dudoso.
 - **Tutorial:** cinco pasos, solo la primera vez y siempre salteable. Muestra piezas de la app con datos inventados, no capturas. Si cambia una función importante, se actualiza.
 - **Ahorro:** es el objetivo de la app. En Inicio va debajo de la categoría principal y arriba del reparto, sin pestaña nueva. Cada meta tiene su barra en cuatro tramos, con color y palabras según el avance, y se ve cuánto se guardó cada mes. Lo guardado no es un gasto: se descuenta de la plata del mes y no mueve el límite puesto a mano. Las metas en dólares quedan aparte.
-- **Plata del mes:** es el número grande de Inicio (sueldo más extras, menos lo guardado). Lo gastado, el límite y cuánto queda para gastar van debajo.
+- **Plata del mes:** es el número grande de Inicio (sueldo más extras, menos lo guardado). Debajo solo van lo gastado y el límite: arriba no se suman más textos.

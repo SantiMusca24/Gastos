@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Bloqueo: solo corre el código propio y solo se conecta con las cotizaciones. La huella la calcula publicar.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5FxKebXdvFdSnbhoGFOPYbYQro/vVBX+lmaOGwL5vQ8='; worker-src 'self'; connect-src 'self' https://dolarapi.com https://data912.com; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-wj3cqSSXy0kIbLuC78nkCdrGZ9zcIVJ4h2Y8SB3fhZI='; worker-src 'self'; connect-src 'self' https://dolarapi.com https://data912.com; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'">
 <title>Control de gastos</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="description" content="Anotá lo que gastás y mirá cuánto te queda en el mes.">
@@ -66,9 +66,9 @@ header,main{position:relative;z-index:1}
 <style>
 .hero{color:#fff;padding:24px 0;min-height:min(48svh,400px);display:flex;flex-direction:column}.hero .mal{color:inherit}
 .hero .big{font-size:clamp(39px,14vw,61px);line-height:1.15;font-weight:750;letter-spacing:-.045em;margin:0;display:flex}#hl{font-size:16px;opacity:.86}
-#sue{align-self:flex-start;padding:0;min-height:32px;color:#fff;font-size:20px;font-weight:600;text-align:start;white-space:pre-line}.hero #sue+*{margin-top:auto}.vidrio{margin-top:auto;padding:16px;border-radius:24px;background:linear-gradient(#0a103070,#0a103094);border:1px solid #ffffff33;box-shadow:inset 0 1px 0 #ffffff33}
+#sue{align-self:flex-start;padding:0;min-height:32px;color:#fff;font-size:20px;font-weight:600;text-align:start}#sue[hidden]{display:none}#queda{cursor:pointer}.vidrio{margin-top:auto;padding:16px;border-radius:24px;background:linear-gradient(#0a103070,#0a103094);border:1px solid #ffffff33;box-shadow:inset 0 1px 0 #ffffff33}
 #dia{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:0 16px;align-items:baseline}#dia span{font-size:13px;line-height:16px;opacity:.86}#dia b{font-size:25px;line-height:32px;font-weight:750;letter-spacing:-.02em}#dia b+b{font-size:16px;font-weight:600;letter-spacing:0;text-align:right}#dia span+span{text-align:right}
-#res{font-size:16px;font-weight:700;margin-top:8px}#us-h,#punto{font-size:16px}#us-h:empty,#punto:empty{display:none}#us-h{margin-top:4px;opacity:.86}
+#us-h,#punto{font-size:16px}#us-h:empty,#punto:empty{display:none}#us-h{margin-top:4px;opacity:.86}
 #cot{display:block;width:100%;text-align:start;margin-top:32px;font-weight:400}#cot>span{display:block}#cot .cab{display:flex;justify-content:space-between;align-items:center;font-size:20px;line-height:24px}#cot .cab b{font-weight:750}#cot .cab svg{width:20px;height:20px;color:var(--soft)}#cot .tres{display:grid}#cot .tres>span>span{display:block}#cot .tres b{color:var(--ink)}#cot .acc{margin-top:8px}
 .acc{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.acc>span:first-child{flex:1}.acc small,.dol small{display:block;font-size:13px;line-height:20px;color:var(--soft)}.acc b,.dol b{font-weight:650}.acc .der{text-align:end}.acc button{width:44px;padding:0;display:grid;place-items:center;margin-inline-end:-12px;color:var(--soft)}
 .cam{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.cam svg.i{width:16px;height:16px}.cam.mal{color:var(--hot)}
@@ -97,7 +97,7 @@ header,main{position:relative;z-index:1}
   <div class="btns"><button class="main">Empezar</button><button type="button" class="alt" id="ver">Ver un ejemplo</button></div></form>
 </section>
 <section id="v-inicio" hidden>
-  <div class="hero"><p id="hl"></p><p class="big n" id="queda"></p><button id="sue" class="n"></button><div class="vidrio" id="vid" role="button" tabindex="0" aria-label="Cambiar mi límite"><div id="dia"></div><p id="res"></p><p id="us-h"></p><p id="punto" style="font-weight:600;margin-top:8px"></p></div></div>
+  <div class="hero"><p id="hl"></p><p class="big n" id="queda"></p><button id="sue">Poné cuánto cobrás este mes</button><div class="vidrio" id="vid" role="button" tabindex="0" aria-label="Cambiar mi límite"><div id="dia"></div><p id="us-h"></p><p id="punto" style="font-weight:600;margin-top:8px"></p></div></div>
   <div id="prox" hidden></div>
   <div id="recor" class="caja" hidden><p id="rec-t" style="font-weight:600"></p><p class="soft">Si perdés el celular o borrás los datos del navegador, la copia es la única forma de recuperarlos.</p><div class="btns"><button class="main" id="rec-si">Guardar copia</button><button id="rec-no">Más tarde</button></div></div>
   <div id="top"></div>
@@ -441,12 +441,11 @@ function render(){memo={};
  $('mes').textContent=nom(mes)+(mes.slice(0,4)===cur().slice(0,4)?'':' '+mes.slice(0,4));$('sig').disabled=mes>=mv(cur(),6);
  $('mini').innerHTML=`${nom(mes)[0].toUpperCase()+nom(mes).slice(1)}<b class="n">${fmt(r.plata)}</b>`;$('vol').hidden=!volver;if(volver)$('vol').innerHTML=svg('izq')+'Volver a '+TABS.find(t=>t[0]===volver.tab)[1];$('aj').toggleAttribute('aria-current',tab==='limites');$('nav-b').innerHTML=TABS.filter(t=>t[0]!=='limites').map(([k,v])=>`<button data-t="${k}" ${k===tab?'aria-current="page"':''}>${svg(k)}<span>${v}</span></button>`).join('');
  const q=r.tope-r.total,pas=mes<cur(),fut=mes>cur(),av=avisos(r),lim=r.rec?'lo que podés gastar':r.c.l[mes]||r.c.lh?'tu límite':'lo que cobrás';
- $('hl').textContent=`Tu plata ${fut?'para':'de'} ${nom(mes)}`;
- {const ex=r.ex.reduce((z,x)=>z+x.m,0),su=r.ing-ex;$('sue').textContent=r.ing?[`Sueldo ${fmt(su)}`,ex?`Extra ${fmt(ex)}`:'',r.ah>0?`Al ahorro ${fmt(r.ah)}`:r.ah<0?`Del ahorro ${fmt(-r.ah)}`:''].filter(Boolean).join('\n'):'Poné cuánto cobrás este mes'}
+ $('hl').textContent=`Tu sueldo de ${nom(mes)}`;
+ $('sue').hidden=!!r.ing;
  $('dia').innerHTML=`<span>${pas?'Gastaste':fut?'Ya tenés gastado':'Llevás gastado'}</span><span>${lim==='tu límite'?'Tu límite':r.rec?'Para gastar':'Lo que cobrás'}</span><b class="n">${fmt(r.total)}</b><b class="n">${fmt(r.tope)}</b>`;
- $('res').textContent=`${q<0?'Te pasaste por':pas?'Te sobraron':fut?'Te quedarían':'Te quedan'} ${fmt(Math.abs(q))}${q<0?'':' para gastar'}.`;
  const pr=Object.entries(r.pg).sort((a,b)=>b[1]-a[1])[0];const ex1=q<0?-q/(r.tope||1):0,gr1=q>=0?0:ex1<=.1?1:ex1<=.4?2:3;luz(gr1?['','#e8791f','#e0452a','#a01528'][gr1]:r.total>=r.tope*.8?'#f0902e':'#2440ff',pr?color(pr[0]):'#12808a');
- $('us-h').textContent=r.us?`Además, ${fmtU(r.us)} en dólares`:'';$('punto').textContent=q<0?`Es un ${Math.max(1,Math.round(ex1*100))}% más que ${lim}.`:pas?'':r.ing&&r.plata<r.tope?`Ojo: tu plata (${fmt(r.plata)}) es menos que tu límite.`:av.filter(a=>!a.k&&a.id!=='t100').map(a=>a.id==='p'?a.t:a.id==='t90'?'Te queda menos del 10% del límite.':a.t.split('. ')[0]+'.').join(' ');
+ $('us-h').textContent=r.us?`Además, ${fmtU(r.us)} en dólares`:'';$('punto').textContent=q<0?`Es un ${Math.max(1,Math.round(ex1*100))}% más que ${lim}.`:pas?'':av.filter(a=>!a.k&&a.id!=='t100').map(a=>a.id==='p'?a.t:a.id==='t90'?'Te queda menos del 10% del límite.':a.t.split('. ')[0]+'.').join(' ');
  // En qué se fue: los gastos fijos no cuentan acá, porque ya se sabe que están
  const va=[...r.g,...r.cu],pv={};va.forEach(x=>{if(x.m)pv[x.c]=(pv[x.c]||0)+x.m});
  const ov=Object.entries(pv).sort((a,b)=>b[1]-a[1]),aviso=k=>{const a=!pas&&av.find(a=>a.k===k);return a?`<span class="mal" style="font-weight:600">${esc(a.c)}</span>`:''};
@@ -885,7 +884,7 @@ $('c-f').onsubmit=async e=>{e.preventDefault();const s=$('c-s').value.trim().toU
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='inicio')pedirCot()});
 
 // Versión: tiene que coincidir con version.json. Si en el servidor hay otra, ofrece actualizar
-const VERSION='33';
+const VERSION='34';
 $('ver-n').textContent='Versión '+VERSION;
 async function hayNueva(){try{const j=await(await fetch('version.json',{cache:'no-store'})).json();$('nueva-v').hidden=!j.version||j.version===VERSION}catch{}}
 $('act').onclick=()=>location.reload();
@@ -951,7 +950,7 @@ function editaMeta(id){const z=metas().find(z=>z.id===id);mtE=z?.id||null;$('mt-
  // Con plata adentro no se cambia la moneda: se mezclarían pesos y dólares
  $('mt-u').disabled=!!z&&movs().some(x=>x.g===z.id);$('mt-b').hidden=!z;$('mt-e').textContent='';$('mt-f').hidden=false;$('ah-n').hidden=true;$('mt-f').scrollIntoView({block:'nearest'});$('mt-n').focus()}
 const cierraMeta=()=>{$('mt-f').hidden=true;$('ah-n').hidden=false};
-$('sue').onclick=()=>irA('limites');$('aho').onclick=verAho;$('aho').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();verAho()}};$('ah-x').onclick=()=>$('daho').close();$('ah-n').onclick=()=>editaMeta();$('mt-c').onclick=cierraMeta;$('ah-g').onchange=()=>{$('ah-m').value='';$('ah-e').textContent='';rotulo()};
+$('sue').onclick=$('queda').onclick=()=>irA('limites');$('aho').onclick=verAho;$('aho').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();verAho()}};$('ah-x').onclick=()=>$('daho').close();$('ah-n').onclick=()=>editaMeta();$('mt-c').onclick=cierraMeta;$('ah-g').onchange=()=>{$('ah-m').value='';$('ah-e').textContent='';rotulo()};
 $('ah-m').oninput=()=>$('ah-m').value=montoTxt($('ah-m').value,usdSel());$('mt-m').oninput=()=>$('mt-m').value=pts(num($('mt-m').value));
 $('ah-f').onsubmit=e=>{e.preventDefault();mueve(1)};$('ah-s').onclick=()=>mueve(-1);
 $('mt-f').onsubmit=e=>{e.preventDefault();const n=$('mt-n').value.trim(),m=num($('mt-m').value),mal=t=>$('mt-e').textContent=t;if(!n)return mal('Ponele un nombre.');if(!m)return mal('Poné cuánto querés juntar.');
